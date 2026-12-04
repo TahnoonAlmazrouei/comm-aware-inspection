@@ -1,0 +1,149 @@
+<?xml version="1.0"?>
+<!--
+  Facility base world (no debris). Debris is added per seed at launch, so the
+  Nav2 map can be built from THIS file without leaking ground truth.
+
+  Frame contract: Gazebo world frame == Nav2 map frame (metres, x east, y north).
+    S  rover start   (-4.0,  0.0)  yaw 0
+    J  junction      ( 0.0,  0.0)
+    P  pump station  (14.0,  0.0)
+    route_a (north corridor): y in [2.5, 6.0], x in [2.0, 12.0]
+    route_b (south corridor): y in [-6.0, -2.5], x in [2.0, 12.0]
+  Perimeter x in [-6, 16], y in [-6, 6]. Central building blocks J->P directly.
+  Pillars at (-3, +-3) and (14.5, +-3.5) give the lidar features for AMCL.
+
+  Models "drone" and "rover" are static and moved by scripted nodes through
+  the /world/facility/set_pose service (2-day plan: robot motion scripted).
+  The rover's front lidar is its only way to notice debris.
+-->
+<sdf version="1.9">
+  <world name="facility">
+    <physics name="3ms" type="ode">
+      <max_step_size>0.003</max_step_size>
+      <real_time_factor>1.0</real_time_factor>
+      <real_time_update_rate>333.0</real_time_update_rate>
+    </physics>
+
+    <plugin filename="gz-sim-physics-system" name="gz::sim::systems::Physics"/>
+    <plugin filename="gz-sim-user-commands-system" name="gz::sim::systems::UserCommands"/>
+    <plugin filename="gz-sim-scene-broadcaster-system" name="gz::sim::systems::SceneBroadcaster"/>
+    <plugin filename="gz-sim-sensors-system" name="gz::sim::systems::Sensors">
+      <render_engine>ogre2</render_engine>
+    </plugin>
+    <plugin filename="gz-sim-imu-system" name="gz::sim::systems::Imu"/>
+
+    <light type="directional" name="sun">
+      <cast_shadows>true</cast_shadows>
+      <pose>0 0 20 0 0 0</pose>
+      <diffuse>0.9 0.9 0.9 1</diffuse>
+      <specular>0.2 0.2 0.2 1</specular>
+      <direction>-0.4 0.2 -0.9</direction>
+    </light>
+
+    <model name="ground">
+      <static>true</static>
+      <link name="link">
+        <collision name="collision">
+          <geometry><plane><normal>0 0 1</normal><size>60 60</size></plane></geometry>
+        </collision>
+        <visual name="visual">
+          <geometry><plane><normal>0 0 1</normal><size>60 60</size></plane></geometry>
+          <material><ambient>0.5 0.5 0.5 1</ambient><diffuse>0.5 0.5 0.5 1</diffuse></material>
+        </visual>
+      </link>
+    </model>
+
+    <!-- Walls and the central building: one static model, one link, many boxes. -->
+    <model name="facility_structure">
+      <static>true</static>
+      <link name="link">
+        <!-- north wall -->
+        <collision name="wall_n_c"><pose>5 6 0.5 0 0 0</pose><geometry><box><size>22.2 0.2 1.0</size></box></geometry></collision>
+        <visual name="wall_n_v"><pose>5 6 0.5 0 0 0</pose><geometry><box><size>22.2 0.2 1.0</size></box></geometry></visual>
+        <!-- south wall -->
+        <collision name="wall_s_c"><pose>5 -6 0.5 0 0 0</pose><geometry><box><size>22.2 0.2 1.0</size></box></geometry></collision>
+        <visual name="wall_s_v"><pose>5 -6 0.5 0 0 0</pose><geometry><box><size>22.2 0.2 1.0</size></box></geometry></visual>
+        <!-- west wall -->
+        <collision name="wall_w_c"><pose>-6 0 0.5 0 0 0</pose><geometry><box><size>0.2 12 1.0</size></box></geometry></collision>
+        <visual name="wall_w_v"><pose>-6 0 0.5 0 0 0</pose><geometry><box><size>0.2 12 1.0</size></box></geometry></visual>
+        <!-- east wall -->
+        <collision name="wall_e_c"><pose>16 0 0.5 0 0 0</pose><geometry><box><size>0.2 12 1.0</size></box></geometry></collision>
+        <visual name="wall_e_v"><pose>16 0 0.5 0 0 0</pose><geometry><box><size>0.2 12 1.0</size></box></geometry></visual>
+        <!-- central building between the two routes -->
+        <collision name="building_c"><pose>7 0 1.0 0 0 0</pose><geometry><box><size>10 5 2.0</size></box></geometry></collision>
+        <visual name="building_v"><pose>7 0 1.0 0 0 0</pose><geometry><box><size>10 5 2.0</size></box></geometry>
+          <material><ambient>0.6 0.55 0.45 1</ambient><diffuse>0.6 0.55 0.45 1</diffuse></material></visual>
+        <!-- pillars: landmarks so AMCL can localize in the open areas -->
+        <collision name="pillar_1_c"><pose>-3 3 0.5 0 0 0</pose><geometry><box><size>0.4 0.4 1.0</size></box></geometry></collision>
+        <visual name="pillar_1_v"><pose>-3 3 0.5 0 0 0</pose><geometry><box><size>0.4 0.4 1.0</size></box></geometry></visual>
+        <collision name="pillar_2_c"><pose>-3 -3 0.5 0 0 0</pose><geometry><box><size>0.4 0.4 1.0</size></box></geometry></collision>
+        <visual name="pillar_2_v"><pose>-3 -3 0.5 0 0 0</pose><geometry><box><size>0.4 0.4 1.0</size></box></geometry></visual>
+        <collision name="pillar_3_c"><pose>14.5 3.5 0.5 0 0 0</pose><geometry><box><size>0.4 0.4 1.0</size></box></geometry></collision>
+        <visual name="pillar_3_v"><pose>14.5 3.5 0.5 0 0 0</pose><geometry><box><size>0.4 0.4 1.0</size></box></geometry></visual>
+        <collision name="pillar_4_c"><pose>14.5 -3.5 0.5 0 0 0</pose><geometry><box><size>0.4 0.4 1.0</size></box></geometry></collision>
+        <visual name="pillar_4_v"><pose>14.5 -3.5 0.5 0 0 0</pose><geometry><box><size>0.4 0.4 1.0</size></box></geometry></visual>
+      </link>
+    </model>
+
+    <!-- Ground pads: visual only (no collision), so the rover can drive over
+         them and the drone camera can see them. -->
+    <model name="pad_J">
+      <static>true</static>
+      <pose>0 0 0.005 0 0 0</pose>
+      <link name="link"><visual name="v"><geometry><cylinder><radius>0.6</radius><length>0.01</length></cylinder></geometry>
+        <material><ambient>0.9 0.8 0.1 1</ambient><diffuse>0.9 0.8 0.1 1</diffuse></material></visual></link>
+    </model>
+    <model name="pad_P">
+      <static>true</static>
+      <pose>14 0 0.005 0 0 0</pose>
+      <link name="link"><visual name="v"><geometry><cylinder><radius>0.6</radius><length>0.01</length></cylinder></geometry>
+        <material><ambient>0.1 0.7 0.2 1</ambient><diffuse>0.1 0.7 0.2 1</diffuse></material></visual></link>
+    </model>
+
+    <!-- Drone: static model (no physics forces), teleported along its path.
+         Camera looks straight down: pitch +90 deg turns the camera's +x to -z. -->
+    <model name="drone">
+      <static>true</static>
+      <pose>-2 4.2 8 0 0 0</pose>
+      <link name="link">
+        <visual name="body"><geometry><box><size>0.5 0.5 0.1</size></box></geometry>
+          <material><ambient>0.8 0.1 0.1 1</ambient><diffuse>0.8 0.1 0.1 1</diffuse></material></visual>
+        <collision name="body_c"><geometry><box><size>0.5 0.5 0.1</size></box></geometry></collision>
+        <sensor name="camera" type="camera">
+          <pose>0 0 -0.1 0 1.5708 0</pose>
+          <always_on>true</always_on>
+          <update_rate>5</update_rate>
+          <topic>drone/camera/image</topic>
+          <camera>
+            <horizontal_fov>1.2</horizontal_fov>
+            <image><width>640</width><height>480</height><format>R8G8B8</format></image>
+            <clip><near>0.1</near><far>50</far></clip>
+          </camera>
+        </sensor>
+      </link>
+    </model>
+
+    <!-- Rover: static box teleported along its route by rover_path_node.py.
+         Front lidar (+-15 deg, 8 m) on /rover/scan: its only debris sensor. -->
+    <model name="rover">
+      <static>true</static>
+      <pose>-4 0 0.15 0 0 0</pose>
+      <link name="link">
+        <visual name="body"><geometry><box><size>0.5 0.4 0.3</size></box></geometry>
+          <material><ambient>0.1 0.3 0.8 1</ambient><diffuse>0.1 0.3 0.8 1</diffuse></material></visual>
+        <collision name="body_c"><geometry><box><size>0.5 0.4 0.3</size></box></geometry></collision>
+        <sensor name="front_lidar" type="gpu_lidar">
+          <pose>0.27 0 0.1 0 0 0</pose>
+          <always_on>true</always_on>
+          <update_rate>10</update_rate>
+          <topic>rover/scan</topic>
+          <lidar>
+            <scan><horizontal><samples>31</samples><resolution>1</resolution>
+              <min_angle>-0.26</min_angle><max_angle>0.26</max_angle></horizontal></scan>
+            <range><min>0.1</min><max>8.0</max><resolution>0.01</resolution></range>
+          </lidar>
+        </sensor>
+      </link>
+    </model>
+  </world>
+</sdf>
