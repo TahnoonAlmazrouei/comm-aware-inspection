@@ -69,7 +69,7 @@ TEST(FaultModel, LosesEverythingSentDuringBlackout)
   EXPECT_EQ(link.stats().messages_dropped, 2u);
 }
 
-TEST(FaultModel, DISABLED_DropRateMatchesProfile)
+TEST(FaultModel, DropRateMatchesProfile)
 {
   LinkProfile p;
   p.drop_prob = 0.2;

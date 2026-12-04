@@ -59,10 +59,16 @@ std::vector<double> FaultModel::schedule(double send_time_s, std::size_t bytes)
   // Keep one rule: identical profile + seed + inputs must give identical output.
   // ---------------------------------------------------------------------------
   (void)link_free_at_s_;
-  if (in_blackout(send_time_s)) {
+  if (in_blackout(send_time_s)) {        // your blackout block (already there)
     ++stats_.messages_dropped;
     return {};
   }
+
+  std::bernoulli_distribution coin(profile_.drop_prob);   // 1. make the biased coin
+  if (coin(rng_)) {                                       // 2. flip it: true = "lose this message"
+    ++stats_.messages_dropped;                            // 3. count the loss
+    return {};                                            // 4. return an empty list = lost
+  }                                                       // 5. close the block
 
   ++stats_.deliveries_scheduled;
   stats_.bytes_on_link += bytes;
