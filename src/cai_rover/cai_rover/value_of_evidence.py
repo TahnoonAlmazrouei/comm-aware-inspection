@@ -99,14 +99,14 @@ def value_of_evidence(p_clear: float, offer: RequestOffer, costs: Costs) -> floa
 
     = p_reply * (loss of acting now - loss after a reply)
     """
-    raise NotImplementedError('step 4')
-
+    _, loss_now = act_now(p_clear, costs)
+    saved = loss_now - loss_after_reply(p_clear, offer.accuracy, costs)
+    return offer.p_reply * saved
 
 def request_cost_s(offer: RequestOffer) -> float:
     """What asking costs, in seconds: wait_s + bytes * seconds_per_byte."""
-    raise NotImplementedError('step 4')
-
+    return offer.wait_s + offer.bytes * offer.seconds_per_byte
 
 def should_request(p_clear: float, offer: RequestOffer, costs: Costs) -> bool:
     """The rule: request only if value_of_evidence > request_cost_s (strictly)."""
-    raise NotImplementedError('step 4')
+    return value_of_evidence(p_clear, offer, costs) > request_cost_s(offer)
