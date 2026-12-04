@@ -1,4 +1,4 @@
-# Link profile "good". PLACEHOLDER values: justify or replace in M2 (record the source in an ADR).
+# Link profile "good". ASSUMED values, not measured: see docs/decisions/0006-link-profile-values.md.
 /**:
   ros__parameters:
     profile_name: good

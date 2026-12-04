@@ -8,8 +8,9 @@ An ADR is never edited after it is accepted; if we change our mind, a new ADR **
 | [0001](0001-software-stack.md) | Software stack | Accepted |
 | [0002](0002-drone-as-kinematic-camera.md) | Drone as a scripted moving camera for M0 to M4 | Accepted |
 | [0003](0003-link-relay-in-cpp-on-sim-time.md) | Link faults via a C++ relay on simulation time | Accepted |
-| [0004](0004-message-identity-time-frames.md) | Message identity, timestamps and frames | **Proposed** (review in M2) |
+| [0004](0004-message-identity-time-frames.md) | Message identity, timestamps and frames | Accepted (M2) |
 | [0005](0005-synthetic-observation-fixture.md) | Synthetic observation fixture before perception | Accepted |
+| [0006](0006-link-profile-values.md) | Link profile values: assumed stress settings | Accepted |
 
 ## Template
 

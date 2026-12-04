@@ -1,4 +1,4 @@
-# Link profile "blackout": degraded link plus a total outage. PLACEHOLDER values: justify in M2.
+# Link profile "blackout": degraded link plus a total outage. ASSUMED values (ADR-0006).
 # The window should cover the rover's decision at the junction; set it per scenario in M3.
 /**:
   ros__parameters:

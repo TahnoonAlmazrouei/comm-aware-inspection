@@ -57,7 +57,7 @@ TEST(FaultModel, RejectsInvalidProfiles)
 
 // ----- M2: your exercise ---------------------------------------------------------------
 
-TEST(FaultModel, DISABLED_LosesEverythingSentDuringBlackout)
+TEST(FaultModel, LosesEverythingSentDuringBlackout)
 {
   LinkProfile p;
   p.blackouts.push_back(Blackout{10.0, 20.0});
@@ -69,7 +69,7 @@ TEST(FaultModel, DISABLED_LosesEverythingSentDuringBlackout)
   EXPECT_EQ(link.stats().messages_dropped, 2u);
 }
 
-TEST(FaultModel, DISABLED_DropRateMatchesProfile)
+TEST(FaultModel, DropRateMatchesProfile)
 {
   LinkProfile p;
   p.drop_prob = 0.2;
@@ -83,7 +83,7 @@ TEST(FaultModel, DISABLED_DropRateMatchesProfile)
   EXPECT_NEAR(static_cast<double>(lost) / n, 0.2, 0.02);
 }
 
-TEST(FaultModel, DISABLED_DuplicateRateMatchesProfile)
+TEST(FaultModel, DuplicateRateMatchesProfile)
 {
   LinkProfile p;
   p.duplicate_prob = 0.1;
@@ -99,7 +99,7 @@ TEST(FaultModel, DISABLED_DuplicateRateMatchesProfile)
   EXPECT_EQ(link.stats().bytes_on_link, static_cast<std::uint64_t>((n + dup) * kBytes));
 }
 
-TEST(FaultModel, DISABLED_SameSeedGivesSameSchedule)
+TEST(FaultModel, SameSeedGivesSameSchedule)
 {
   LinkProfile p;
   p.drop_prob = 0.3;
@@ -113,7 +113,7 @@ TEST(FaultModel, DISABLED_SameSeedGivesSameSchedule)
   }
 }
 
-TEST(FaultModel, DISABLED_BandwidthSerializesBackToBackMessages)
+TEST(FaultModel, BandwidthSerializesBackToBackMessages)
 {
   LinkProfile p;
   p.bandwidth_bps = 8000.0;  // 1000 bytes take exactly 1 s
@@ -126,7 +126,7 @@ TEST(FaultModel, DISABLED_BandwidthSerializesBackToBackMessages)
   EXPECT_DOUBLE_EQ(second[0], 2.0);
 }
 
-TEST(FaultModel, DISABLED_JitterCanReorderMessages)
+TEST(FaultModel, JitterCanReorderMessages)
 {
   LinkProfile p;
   p.jitter_s = 1.0;

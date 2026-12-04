@@ -2,6 +2,7 @@
 
 #include <stdexcept>
 #include <utility>
+#include <algorithm>
 
 namespace cai_link_relay
 {
@@ -58,12 +59,32 @@ std::vector<double> FaultModel::schedule(double send_time_s, std::size_t bytes)
   //   6. Update stats_ for every case.
   // Keep one rule: identical profile + seed + inputs must give identical output.
   // ---------------------------------------------------------------------------
-  (void)link_free_at_s_;
-  (void)in_blackout(send_time_s);
 
-  ++stats_.deliveries_scheduled;
-  stats_.bytes_on_link += bytes;
-  return {send_time_s + profile_.base_delay_s};
+  if (in_blackout(send_time_s)) {        // your blackout block (already there)
+    ++stats_.messages_dropped;
+    return {};
+  }
+
+  std::bernoulli_distribution coin(profile_.drop_prob);
+  if (coin(rng_)) {
+    ++stats_.messages_dropped;
+    return {};
+  }
+
+  double start = std::max(send_time_s, link_free_at_s_);                                 // wait if the lane is busy
+  double tx = profile_.bandwidth_bps > 0.0 ? bytes * 8.0 / profile_.bandwidth_bps : 0.0; // 0 = unlimited
+  link_free_at_s_ = start + tx;                                                          // lane busy until then
+  std::uniform_real_distribution<double> jitter(0.0, profile_.jitter_s);                 // make the dice
+  double arrival = link_free_at_s_ + profile_.base_delay_s + jitter(rng_);               // roll it and add
+
+  std::vector<double> out{arrival};                                         // list with the first copy
+  std::bernoulli_distribution dup(profile_.duplicate_prob);                 // second coin
+  if (dup(rng_)) {                                                          // heads: the radio resends
+    out.push_back(link_free_at_s_ + profile_.base_delay_s + jitter(rng_));  // 2nd copy, own jitter roll
+    ++stats_.messages_duplicated;
+  }
+  stats_.deliveries_scheduled += out.size();                                // count every copy
+  stats_.bytes_on_link += bytes * out.size();                               // every copy uses the link
+  return out;
 }
-
 }  // namespace cai_link_relay

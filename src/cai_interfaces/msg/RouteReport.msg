@@ -1,5 +1,5 @@
 # Compact semantic report from an observer (the drone) about one route.
-# Identity, time and frame rules: docs/decisions/0004-message-identity-time-frames.md (Proposed).
+# Identity, time and frame rules: docs/decisions/0004-message-identity-time-frames.md (Accepted).
 
 uint8 OBS_UNKNOWN=0
 uint8 OBS_CLEAR=1

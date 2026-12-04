@@ -23,12 +23,16 @@ target_link_libraries(link_relay_node fault_model rclcpp::rclcpp)
 install(TARGETS fault_model ARCHIVE DESTINATION lib)
 install(TARGETS link_relay_node DESTINATION lib/${PROJECT_NAME})
 install(DIRECTORY include/ DESTINATION include)
-install(DIRECTORY config DESTINATION share/${PROJECT_NAME})
+install(DIRECTORY config launch DESTINATION share/${PROJECT_NAME})
 
 if(BUILD_TESTING)
   find_package(ament_cmake_gtest REQUIRED)
   ament_add_gtest(test_fault_model test/test_fault_model.cpp)
   target_link_libraries(test_fault_model fault_model)
+
+  # End-to-end: starts the real relay executable and drives it with its own /clock.
+  find_package(launch_testing_ament_cmake REQUIRED)
+  add_launch_test(test/test_relay_e2e.py TIMEOUT 180)
 endif()
 
 ament_package()
