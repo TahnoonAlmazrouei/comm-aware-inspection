@@ -9,7 +9,7 @@ ament_python_install_package(${PROJECT_NAME})
 
 if(BUILD_TESTING)
   find_package(ament_cmake_pytest REQUIRED)
-  foreach(t evidence_store value_of_evidence no_ground_truth_access)
+  foreach(t evidence_store value_of_evidence decision no_ground_truth_access)
     ament_add_pytest_test(test_${t} test/test_${t}.py
       APPEND_ENV PYTHONPATH=${CMAKE_CURRENT_SOURCE_DIR})
   endforeach()

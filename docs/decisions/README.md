@@ -11,6 +11,7 @@ An ADR is never edited after it is accepted; if we change our mind, a new ADR **
 | [0004](0004-message-identity-time-frames.md) | Message identity, timestamps and frames | Accepted (M2) |
 | [0005](0005-synthetic-observation-fixture.md) | Synthetic observation fixture before perception | Accepted |
 | [0006](0006-link-profile-values.md) | Link profile values: assumed stress settings | Accepted |
+| [0007](0007-mission-scoring-finish-the-job.md) | Mission scoring: finish the job, deadline from road lengths | Accepted (M3) |
 
 ## Template
 
