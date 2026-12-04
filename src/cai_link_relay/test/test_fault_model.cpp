@@ -126,7 +126,7 @@ TEST(FaultModel, BandwidthSerializesBackToBackMessages)
   EXPECT_DOUBLE_EQ(second[0], 2.0);
 }
 
-TEST(FaultModel, DISABLED_JitterCanReorderMessages)
+TEST(FaultModel, itterCanReorderMessages)
 {
   LinkProfile p;
   p.jitter_s = 1.0;
