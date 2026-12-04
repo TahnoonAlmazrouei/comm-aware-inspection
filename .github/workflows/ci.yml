@@ -16,3 +16,5 @@ jobs:
         with:
           package-name: cai_interfaces cai_link_relay
           target-ros2-distro: jazzy
+          # Private repo: let the action clone it with the workflow's built-in token
+          import-token: ${{ secrets.GITHUB_TOKEN }}
