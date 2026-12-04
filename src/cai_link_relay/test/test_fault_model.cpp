@@ -113,7 +113,7 @@ TEST(FaultModel, DISABLED_SameSeedGivesSameSchedule)
   }
 }
 
-TEST(FaultModel, DISABLED_BandwidthSerializesBackToBackMessages)
+TEST(FaultModel, BandwidthSerializesBackToBackMessages)
 {
   LinkProfile p;
   p.bandwidth_bps = 8000.0;  // 1000 bytes take exactly 1 s
