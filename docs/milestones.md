@@ -11,14 +11,14 @@ you implement yourself. A milestone is closed by a pull request that passes CI a
 **Learn:** ROS 2 nodes, topics, services, actions, parameters, launch, colcon workspaces.
 
 **Done when:**
-- [ ] `scripts/check_env.sh` passes every check.
-- [ ] `ros2 run demo_nodes_cpp talker` / `ros2 run demo_nodes_py listener` exchange messages.
-- [ ] `ros2 launch nav2_bringup tb4_simulation_launch.py headless:=False` opens Gazebo and RViz, and
+- [x] `scripts/check_env.sh` passes every check.
+- [x] `ros2 run demo_nodes_cpp talker` / `ros2 run demo_nodes_py listener` exchange messages.
+- [x] `ros2 launch nav2_bringup tb4_simulation_launch.py headless:=False` opens Gazebo and RViz, and
       the rover drives to a goal you set in RViz.
-- [ ] `colcon build` and `colcon test` pass for `cai_interfaces` and `cai_link_relay`.
-- [ ] A `RouteReport` published by hand on `/drone/route_report` appears on `/rover/route_report`
+- [x] `colcon build` and `colcon test` pass for `cai_interfaces` and `cai_link_relay`.
+- [x] A `RouteReport` published by hand on `/drone/route_report` appears on `/rover/route_report`
       through the relay (pass-through mode).
-- [ ] Repository pushed to GitHub and CI is green.
+- [x] Repository pushed to GitHub and CI is green.
 
 **You implement:** a small Python package `cai_sandbox` (not shipped) with a node that publishes one
 `RouteReport` per second with an increasing sequence number.
