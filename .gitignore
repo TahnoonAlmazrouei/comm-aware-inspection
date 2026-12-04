@@ -17,3 +17,4 @@ __pycache__/
 *.db3
 *.mcap
 docs/learning-log.md
+runs/

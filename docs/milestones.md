@@ -11,103 +11,48 @@ you implement yourself. A milestone is closed by a pull request that passes CI a
 **Learn:** ROS 2 nodes, topics, services, actions, parameters, launch, colcon workspaces.
 
 **Done when:**
-- [x] `scripts/check_env.sh` passes every check.
-- [x] `ros2 run demo_nodes_cpp talker` / `ros2 run demo_nodes_py listener` exchange messages.
-- [x] `ros2 launch nav2_bringup tb4_simulation_launch.py headless:=False` opens Gazebo and RViz, and
+- [ ] `scripts/check_env.sh` passes every check.
+- [ ] `ros2 run demo_nodes_cpp talker` / `ros2 run demo_nodes_py listener` exchange messages.
+- [ ] `ros2 launch nav2_bringup tb4_simulation_launch.py headless:=False` opens Gazebo and RViz, and
       the rover drives to a goal you set in RViz.
-- [x] `colcon build` and `colcon test` pass for `cai_interfaces` and `cai_link_relay`.
-- [x] A `RouteReport` published by hand on `/drone/route_report` appears on `/rover/route_report`
+- [ ] `colcon build` and `colcon test` pass for `cai_interfaces` and `cai_link_relay`.
+- [ ] A `RouteReport` published by hand on `/drone/route_report` appears on `/rover/route_report`
       through the relay (pass-through mode).
-- [x] Repository pushed to GitHub and CI is green.
+- [ ] Repository pushed to GitHub and CI is green.
 
 **You implement:** a small Python package `cai_sandbox` (not shipped) with a node that publishes one
 `RouteReport` per second with an increasing sequence number.
 
 ---
 
-## M1 – Facility world, rover, drone camera (Day 1)
+## 2-day plan (approved 5 Dec 2026; apply to TII Sunday 6 Dec night)
 
-**Learn:** SDF worlds and models, camera sensors, `ros_gz_bridge`, simulation time, launch files with
-arguments, ground truth vs. observation.
+Rover and drone both move on **scripted paths** on sim time (no Nav2 for now). Results say
+"robot motion scripted". The thread writes most code and explains it briefly; I write two pieces.
+One explain-back question per milestone.
 
-**Done when:**
-- [ ] `ros2 launch cai_bringup facility.launch.py seed:=7` builds the same world every time for seed 7.
-- [ ] `ground_truth.json` is written per run and is not readable by robot nodes.
-- [ ] The rover reaches P via route A or route B on command.
-- [ ] The drone camera moves along its path and images appear on a ROS 2 topic and in RViz.
-
-**You implement:** the seeded debris-placement function.
-
----
-
-## M2 – Interfaces, link relay, evidence store (Day 2)
-
-**Learn:** custom messages, QoS (reliability, durability, history), namespaces, TF frames,
-C++ ROS 2 (`rclcpp`), gtest, pytest.
-
-**Done when:**
-- [ ] ADR-0004 (message identity, time, frames) is accepted.
-- [ ] `FaultModel` passes all tests, including the ones currently marked `DISABLED_`.
-- [ ] The rover evidence store ignores duplicates, keeps newer evidence over older, and expires stale
-      evidence. Each rule has a test.
-- [ ] Fault tests pass for: delayed, duplicated, out-of-order, missing, blackout.
-
-**You implement:** the rule "an older reply must never overwrite newer evidence", with its test.
-
----
-
-## M3 – Decisions, baselines, trace, evaluator (Day 3)
-
-**Learn:** experiment design, held-out seeds, fair budgets, rosbag2.
-
-**Done when:**
-- [ ] The rover decision node supports all four actions.
-- [ ] Baselines 1 to 4 from [mission.md](mission.md) run behind one interface.
-- [ ] Each run writes a trace (rosbag2 + JSON decision log) and an operator report.
-- [ ] `scripts/run_experiment` runs every method over the same held-out seeds and three link
-      conditions and writes one results table.
-
-**You implement:** the value-of-evidence rule.
-
----
-
-## M4 – LLM decision arm and operator agent, lite versions (Day 4)
-
-**Why here:** both reuse M3's evaluator and traces. They cover the LLM and agent skills the TII role
-asks for, which PPO (already on the CV) does not.
-
-**Learn:** serving a local LLM (vLLM or llama.cpp), structured JSON output, tool calling, LangGraph,
-grounding answers in evidence.
-
-**Done when:**
-- [ ] A prompted local LLM makes the "request evidence or not" decision from the same inputs the
-      rule baselines get, returns schema-valid JSON, and appears as one row in the M3 results table.
-- [ ] Invalid or late LLM outputs fall back to a documented safe action, and are counted.
-- [ ] An operator agent answers questions such as "why was route_b left unresolved?" using only the
-      trace, citing report and decision IDs. 10 test questions with known answers are checked.
-- [ ] One failure replay is recorded and explained.
-- [ ] README has the results, a 2-minute demo video, and the decision log.
-
-**You implement:** the JSON schema for the LLM decision, and the fallback rule.
-
-**Fallback:** if M3 slips, Day 4 finishes M3 and the evaluation; M4 moves to the next day.
-
----
-
-## Required milestones after Day 4 (in order)
-
-These are part of the project, not optional. Each depends on an earlier milestone's output.
-
-| ID | Milestone | Depends on | Skills | Target |
+| Block | Milestone | Done when | My piece | Time |
 |---|---|---|---|---|
-| M5 | VLM observer replaces the synthetic fixture: Gazebo renders, LoRA fine-tune, calibration vs. ground truth, transfer check on RescueNet | M1 renders | VLM, LoRA, quantization, evaluation | Week 2 |
-| M6 | Full LLM decision arm: distil the prompted LLM into a small model, then DPO using mission outcomes as preferences; PPO arm on a fast simulator for comparison | M3 benchmark, M4 | LLM, distillation, DPO, PPO | Week 3 |
-| M7 | Full operator agent: vector memory over many missions (FAISS/Redis), served on vLLM, evaluated for citation accuracy | M4 agent | LangGraph, vector DBs, vLLM | Week 3 to 4 |
+| Sat AM | **M1-lean** world | `facility.launch.py seed:=7` → Gazebo world with seeded debris; `runs/seed_7/ground_truth.json` byte-identical per seed; drone camera images on a ROS 2 topic; scripted rover drives S→J→P along route_a or route_b | — | 4 h |
+| Sat PM | **M2** link + evidence | All `FaultModel` tests pass (none DISABLED); relay applies good/degraded/blackout profiles; evidence store ignores duplicates, keeps newer evidence, expires stale; fault tests pass | **FaultModel (C++)** | 4 h |
+| Sun AM | **M3** decisions + results | Rover decision node (inspect / request / detour / unresolved); baselines: compact alerts only, fixed threshold, value-of-evidence; JSON trace per run; one command runs methods × 20 seeds × 3 links in the **fast loop** (same decision code, no rendering) → results table; one Gazebo run recorded as the demo | **Value-of-evidence rule** + LLM JSON schema | 4 h |
+| Sun PM | **M4** LLM + report | Local LLM (llama.cpp or vLLM) decides "request evidence or not" from the same inputs, schema-valid JSON, counted fallback, one row in the table; README with results, 2-min demo, CV bullets | (schema above) | 4 h |
 
-## Later extensions
+**If behind, cut in this order:** (1) blackout profile → good + degraded only; (2) Gazebo demo
+recording → screenshots; (3) seeds 20 → 10. Never cut: the C++ tests, the results table, the LLM row.
 
-| ID | Extension | Skills |
-|---|---|---|
-| M8 | PX4 SITL drone replaces the scripted camera | PX4, uXRCE-DDS, offboard control |
-| M9 | Rover stack on Jetson Orin Nano, measured latency and power | Edge deployment, TensorRT |
-| M10 | Second rover: task allocation | Multi-robot coordination |
+**Result labels:** fast-loop results are "simulated (fast loop, synthetic observations)"; the Gazebo
+run is "simulated (Gazebo demo)". Never mix them in one table.
+
+---
+
+## After applying (in order)
+
+| ID | Milestone | Skills | Time |
+|---|---|---|---|
+| M5 | Operator agent: LangGraph over traces, cites report/decision IDs, 10 checked questions | Agents, tools | 1 day |
+| M6 | PPO arm for the request decision, same table | RL | 1 day |
+| M7 | VLM observer replaces the synthetic drone fixture: Gazebo renders, LoRA, calibration, RescueNet check | VLM, LoRA | 2 days |
+| M8 | Distil + DPO the LLM arm from mission outcomes; FAISS/Redis memory; vLLM serving | Alignment, vector DBs | 2 days |
+| M9 | Nav2 rover (maps, AMCL, waypoints) replaces the scripted rover; image-sharing baseline | Navigation | 2 days |
+| M10 | PX4 drone, Jetson deployment, second rover | Robotics, edge | later |
