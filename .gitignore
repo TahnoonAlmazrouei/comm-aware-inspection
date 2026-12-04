@@ -1,0 +1,18 @@
+# colcon output (rebuilt by `colcon build`, never committed)
+build/
+install/
+log/
+
+# Python
+__pycache__/
+*.pyc
+
+# Editors / OS
+.vscode/
+.idea/
+*.swp
+.DS_Store
+
+# Run outputs (rosbags, traces); results we keep go in a tracked folder later
+*.db3
+*.mcap

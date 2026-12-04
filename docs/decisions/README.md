@@ -1,0 +1,36 @@
+# Architecture decision records
+
+One file per decision that affects interfaces, results, or how the system is tested.
+An ADR is never edited after it is accepted; if we change our mind, a new ADR **supersedes** it.
+
+| ID | Title | Status |
+|---|---|---|
+| [0001](0001-software-stack.md) | Software stack | Accepted |
+| [0002](0002-drone-as-kinematic-camera.md) | Drone as a scripted moving camera for M0 to M4 | Accepted |
+| [0003](0003-link-relay-in-cpp-on-sim-time.md) | Link faults via a C++ relay on simulation time | Accepted |
+| [0004](0004-message-identity-time-frames.md) | Message identity, timestamps and frames | **Proposed** (review in M2) |
+| [0005](0005-synthetic-observation-fixture.md) | Synthetic observation fixture before perception | Accepted |
+
+## Template
+
+```markdown
+# NNNN. Title
+
+- Status: Proposed | Accepted | Superseded by NNNN
+- Date: YYYY-MM-DD
+
+## Context
+What problem forces a decision, and which requirements it affects.
+
+## Options considered
+| Option | Cost | Effort | Failure modes | When it makes sense |
+
+## Decision
+What we chose.
+
+## Consequences
+What this makes easier, what it makes harder, what we give up.
+
+## Revisit if
+The evidence that would make us change this decision.
+```

@@ -1,0 +1,10 @@
+# Link profile "degraded". PLACEHOLDER values: justify or replace in M2 (record the source in an ADR).
+/**:
+  ros__parameters:
+    profile_name: degraded
+    base_delay_s: 0.2
+    jitter_s: 0.3
+    drop_prob: 0.15
+    duplicate_prob: 0.05
+    bandwidth_bps: 64000.0
+    seed: 0

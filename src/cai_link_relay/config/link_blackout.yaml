@@ -1,0 +1,13 @@
+# Link profile "blackout": degraded link plus a total outage. PLACEHOLDER values: justify in M2.
+# The window should cover the rover's decision at the junction; set it per scenario in M3.
+/**:
+  ros__parameters:
+    profile_name: blackout
+    base_delay_s: 0.2
+    jitter_s: 0.3
+    drop_prob: 0.15
+    duplicate_prob: 0.05
+    bandwidth_bps: 64000.0
+    blackout_starts_s: [30.0]
+    blackout_ends_s: [60.0]
+    seed: 0
