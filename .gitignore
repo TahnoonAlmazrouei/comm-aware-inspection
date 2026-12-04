@@ -16,3 +16,4 @@ __pycache__/
 # Run outputs (rosbags, traces); results we keep go in a tracked folder later
 *.db3
 *.mcap
+docs/learning-log.md
