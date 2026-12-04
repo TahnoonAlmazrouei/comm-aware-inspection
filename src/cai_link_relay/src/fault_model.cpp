@@ -77,8 +77,14 @@ std::vector<double> FaultModel::schedule(double send_time_s, std::size_t bytes)
   std::uniform_real_distribution<double> jitter(0.0, profile_.jitter_s);                 // make the dice
   double arrival = link_free_at_s_ + profile_.base_delay_s + jitter(rng_);               // roll it and add
 
-  ++stats_.deliveries_scheduled;
-  stats_.bytes_on_link += bytes;
-  return {arrival};
+  std::vector<double> out{arrival};                                         // list with the first copy
+  std::bernoulli_distribution dup(profile_.duplicate_prob);                 // second coin
+  if (dup(rng_)) {                                                          // heads: the radio resends
+    out.push_back(link_free_at_s_ + profile_.base_delay_s + jitter(rng_));  // 2nd copy, own jitter roll
+    ++stats_.messages_duplicated;
+  }
+  stats_.deliveries_scheduled += out.size();                                // count every copy
+  stats_.bytes_on_link += bytes * out.size();                               // every copy uses the link
+  return out;
 }
 }  // namespace cai_link_relay

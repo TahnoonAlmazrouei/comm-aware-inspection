@@ -83,7 +83,7 @@ TEST(FaultModel, DropRateMatchesProfile)
   EXPECT_NEAR(static_cast<double>(lost) / n, 0.2, 0.02);
 }
 
-TEST(FaultModel, DISABLED_DuplicateRateMatchesProfile)
+TEST(FaultModel, DuplicateRateMatchesProfile)
 {
   LinkProfile p;
   p.duplicate_prob = 0.1;
@@ -99,7 +99,7 @@ TEST(FaultModel, DISABLED_DuplicateRateMatchesProfile)
   EXPECT_EQ(link.stats().bytes_on_link, static_cast<std::uint64_t>((n + dup) * kBytes));
 }
 
-TEST(FaultModel, DISABLED_SameSeedGivesSameSchedule)
+TEST(FaultModel, SameSeedGivesSameSchedule)
 {
   LinkProfile p;
   p.drop_prob = 0.3;
@@ -126,7 +126,7 @@ TEST(FaultModel, BandwidthSerializesBackToBackMessages)
   EXPECT_DOUBLE_EQ(second[0], 2.0);
 }
 
-TEST(FaultModel, itterCanReorderMessages)
+TEST(FaultModel, JitterCanReorderMessages)
 {
   LinkProfile p;
   p.jitter_s = 1.0;
