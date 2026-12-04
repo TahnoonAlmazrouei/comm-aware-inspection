@@ -59,7 +59,11 @@ def act_now(p_clear: float, costs: Costs) -> Tuple[str, float]:
     loss(DETOUR) = p_clear * needless_detour_s
     Return (GO, loss) or (DETOUR, loss) for the smaller loss. A tie returns GO.
     """
-    raise NotImplementedError('step 2')
+    loss_go = (1.0 - p_clear) * costs.blocked_entry_s
+    loss_detour = p_clear * costs.needless_detour_s
+    if loss_go <= loss_detour:        # "<=" so a tie means GO
+        return GO, loss_go
+    return DETOUR, loss_detour
 
 
 # ---------------------------------------------------------------- step 3
