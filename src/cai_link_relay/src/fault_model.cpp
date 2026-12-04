@@ -59,7 +59,10 @@ std::vector<double> FaultModel::schedule(double send_time_s, std::size_t bytes)
   // Keep one rule: identical profile + seed + inputs must give identical output.
   // ---------------------------------------------------------------------------
   (void)link_free_at_s_;
-  (void)in_blackout(send_time_s);
+  if (in_blackout(send_time_s)) {
+    ++stats_.messages_dropped;
+    return {};
+  }
 
   ++stats_.deliveries_scheduled;
   stats_.bytes_on_link += bytes;

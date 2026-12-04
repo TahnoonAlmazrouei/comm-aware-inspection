@@ -57,7 +57,7 @@ TEST(FaultModel, RejectsInvalidProfiles)
 
 // ----- M2: your exercise ---------------------------------------------------------------
 
-TEST(FaultModel, DISABLED_LosesEverythingSentDuringBlackout)
+TEST(FaultModel, LosesEverythingSentDuringBlackout)
 {
   LinkProfile p;
   p.blackouts.push_back(Blackout{10.0, 20.0});
