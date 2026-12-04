@@ -72,16 +72,26 @@ def posterior_clear(p_clear: float, says_clear: bool, accuracy: float) -> float:
 
     If the reply is impossible under the belief (its probability is 0), return p_clear unchanged.
     """
-    raise NotImplementedError('step 3')
-
+    if says_clear:
+        top = p_clear * accuracy                      # clear AND drone says clear
+        bottom = top + (1.0 - p_clear) * (1.0 - accuracy)   # + blocked AND drone wrongly says clear
+    else:
+        top = p_clear * (1.0 - accuracy)              # clear AND drone wrongly says blocked
+        bottom = top + (1.0 - p_clear) * accuracy     # + blocked AND drone says blocked
+    if bottom == 0.0:                                 # impossible answer: don't divide by zero
+        return p_clear
+    return top / bottom
 
 def loss_after_reply(p_clear: float, accuracy: float, costs: Costs) -> float:
     """Expected loss if a reply arrives, BEFORE knowing what it will say.
 
     Sum over the two possible replies: P(reply) * loss of the best move after that reply.
     """
-    raise NotImplementedError('step 3')
-
+    p_says_clear = p_clear * accuracy + (1.0 - p_clear) * (1.0 - accuracy)
+    p_says_blocked = 1.0 - p_says_clear
+    _, loss_if_clear = act_now(posterior_clear(p_clear, True, accuracy), costs)
+    _, loss_if_blocked = act_now(posterior_clear(p_clear, False, accuracy), costs)
+    return p_says_clear * loss_if_clear + p_says_blocked * loss_if_blocked
 
 # ---------------------------------------------------------------- step 4
 def value_of_evidence(p_clear: float, offer: RequestOffer, costs: Costs) -> float:
