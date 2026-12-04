@@ -8,7 +8,12 @@ find_package(ament_cmake_python REQUIRED)
 # This package may read the true layout; the rover package may not.
 ament_python_install_package(${PROJECT_NAME})
 
-install(PROGRAMS scripts/run_experiments.py DESTINATION lib/${PROJECT_NAME})
+install(PROGRAMS
+  scripts/run_experiments.py
+  scripts/score_demo.py
+  scripts/drone_fixture_node.py
+  DESTINATION lib/${PROJECT_NAME})
+install(DIRECTORY launch DESTINATION share/${PROJECT_NAME})
 
 if(BUILD_TESTING)
   find_package(ament_cmake_pytest REQUIRED)

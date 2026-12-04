@@ -52,3 +52,23 @@ then `Wrote /home/<you>/cai_runs/m3/results.md, results.csv and traces/`. Open o
   so the same seed loses different messages than the C++ relay would.
 - Routes are equally long, so the right choice is always "the route more likely clear".
 - Rover motion is scripted; finish_the_job's drive back from P exists only in the fast loop.
+
+## Gazebo demo run (same rover brain, real C++ relay)
+```bash
+cd ~/cai_ws
+colcon build && source install/setup.bash
+ros2 launch cai_eval demo.launch.py seed:=14 link:=degraded method:=value_of_evidence
+```
+**What you should see:** Gazebo with the facility; the drone camera moves along route_a then
+route_b; the rover waits until 20 s sim time, drives to J and stops. In the terminal:
+`at J t=28.0: REQUEST (value ... > cost ...)`, then `reply rover_1/1 ... -> answered` (or
+`reply timeout` if the relay dropped it), then `drive route_b`. The rover drives the chosen
+route; at 106.6 s sim time `FINAL_REPORT ... -> ~/cai_runs/demo/value_of_evidence_degraded_seed14.json`.
+Then Ctrl+C and score it:
+```bash
+ros2 run cai_eval score_demo.py ~/cai_runs/demo/value_of_evidence_degraded_seed14.json 14
+```
+Seed 14 was picked from the fast loop because the rule asks there and the reply changes the route
+(compact_only drives into the blocked route_a). It is an illustration, not a result.
+Label: "simulated (Gazebo demo, synthetic observations)". Not in the results table.
+Limits: the demo rover stops at debris and does not back out or inspect after P (fast loop does).

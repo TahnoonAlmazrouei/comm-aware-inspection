@@ -12,6 +12,12 @@
 
   <exec_depend>cai_rover</exec_depend>
   <exec_depend>cai_bringup</exec_depend>
+  <exec_depend>cai_interfaces</exec_depend>
+  <exec_depend>cai_link_relay</exec_depend>
+  <exec_depend>rclpy</exec_depend>
+  <exec_depend>builtin_interfaces</exec_depend>
+  <exec_depend>launch</exec_depend>
+  <exec_depend>launch_ros</exec_depend>
 
   <test_depend>ament_cmake_pytest</test_depend>
 

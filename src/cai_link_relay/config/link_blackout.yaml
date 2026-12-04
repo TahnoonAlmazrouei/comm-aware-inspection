@@ -1,5 +1,5 @@
 # Link profile "blackout": degraded link plus a total outage. ASSUMED values (ADR-0006).
-# The window should cover the rover's decision at the junction; set it per scenario in M3.
+# Window covers the rover's junction decision (rover at J at 28 s), as in the fast loop (M3).
 /**:
   ros__parameters:
     profile_name: blackout
@@ -8,6 +8,6 @@
     drop_prob: 0.15
     duplicate_prob: 0.05
     bandwidth_bps: 64000.0
-    blackout_starts_s: [30.0]
+    blackout_starts_s: [26.0]
     blackout_ends_s: [60.0]
     seed: 0

@@ -7,6 +7,9 @@ find_package(ament_cmake_python REQUIRED)
 # Python package cai_rover/ (evidence store, value-of-evidence rule; decision logic in M3).
 ament_python_install_package(${PROJECT_NAME})
 
+# ROS node for the Gazebo demo (same RoverBrain as the fast loop).
+install(PROGRAMS scripts/rover_decision_node.py DESTINATION lib/${PROJECT_NAME})
+
 if(BUILD_TESTING)
   find_package(ament_cmake_pytest REQUIRED)
   foreach(t evidence_store value_of_evidence decision no_ground_truth_access)
