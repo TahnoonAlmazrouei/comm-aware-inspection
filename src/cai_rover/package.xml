@@ -14,8 +14,11 @@
   <exec_depend>cai_interfaces</exec_depend>
   <exec_depend>std_msgs</exec_depend>
   <exec_depend>builtin_interfaces</exec_depend>
+  <!-- M4 LLM arm: validates the model's JSON answer against llm_schema.DECISION_SCHEMA -->
+  <exec_depend>python3-jsonschema</exec_depend>
 
   <test_depend>ament_cmake_pytest</test_depend>
+  <test_depend>python3-jsonschema</test_depend>
 
   <export>
     <build_type>ament_cmake</build_type>
