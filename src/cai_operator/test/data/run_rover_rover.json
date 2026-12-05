@@ -1,0 +1,320 @@
+{
+ "deadline_s": 106.6,
+ "final_report": {
+  "route_a": {
+   "by": "rover",
+   "evidence": "rover_1 drove it",
+   "label": "blocked"
+  },
+  "route_b": {
+   "by": "rover",
+   "evidence": "rover_1 drove it",
+   "label": "clear"
+  }
+ },
+ "inspect_after_p": true,
+ "label": "simulated (fast loop, synthetic observations, assumed link profile ADR-0006, robot motion scripted)",
+ "link": "degraded",
+ "link_stats": {
+  "reply": {
+   "bytes_on_link": 160,
+   "bytes_sent": 160,
+   "deliveries": 1,
+   "messages_dropped": 0,
+   "messages_duplicated": 0,
+   "messages_sent": 1
+  },
+  "report": {
+   "bytes_on_link": 600,
+   "bytes_sent": 700,
+   "deliveries": 6,
+   "messages_dropped": 1,
+   "messages_duplicated": 0,
+   "messages_sent": 7
+  },
+  "request": {
+   "bytes_on_link": 90,
+   "bytes_sent": 90,
+   "deliveries": 1,
+   "messages_dropped": 0,
+   "messages_duplicated": 0,
+   "messages_sent": 1
+  }
+ },
+ "method": "always_request",
+ "mission_time_s": 70.955,
+ "reached_p": true,
+ "seed": 100,
+ "trace": [
+  {
+   "answers": null,
+   "confidence": 0.805,
+   "event": "capture",
+   "observation": 2,
+   "report_id": "drone_1/1",
+   "route_id": "route_a",
+   "t": 5.0,
+   "who": "drone_1"
+  },
+  {
+   "capture_time_s": 5.0,
+   "confidence": 0.805,
+   "event": "report_received",
+   "gap": 0,
+   "late": false,
+   "observation": 2,
+   "outcome": "stored",
+   "report_id": "drone_1/1",
+   "request_id": "",
+   "route_id": "route_a",
+   "t": 5.513,
+   "who": "rover_1"
+  },
+  {
+   "answers": null,
+   "confidence": 0.841,
+   "event": "capture",
+   "observation": 1,
+   "report_id": "drone_1/2",
+   "route_id": "route_b",
+   "t": 20.6,
+   "who": "drone_1"
+  },
+  {
+   "capture_time_s": 20.6,
+   "confidence": 0.841,
+   "event": "report_received",
+   "gap": 0,
+   "late": false,
+   "observation": 1,
+   "outcome": "stored",
+   "report_id": "drone_1/2",
+   "request_id": "",
+   "route_id": "route_b",
+   "t": 21.053,
+   "who": "rover_1"
+  },
+  {
+   "event": "junction",
+   "inputs": {
+    "age_s": 7.4,
+    "bytes": 250,
+    "confidence": 0.841,
+    "costs": {
+     "blocked_entry_s": 7.2696,
+     "needless_detour_s": 30.0104
+    },
+    "expected_wait_s": 2.092,
+    "link": "degraded",
+    "now_s": 28.0,
+    "observation": 1,
+    "p_clear": 0.841,
+    "p_clear_other": 0.195,
+    "p_reply": 0.7225,
+    "route_id": "route_b",
+    "timeout_s": 3.0312
+   },
+   "method": "always_request",
+   "request": true,
+   "t": 28.0,
+   "who": "rover_1",
+   "why": "always requests (upper bound on bytes)"
+  },
+  {
+   "about_report_id": "drone_1/2",
+   "bytes": 90,
+   "deadline_s": 31.03125,
+   "event": "request_sent",
+   "kind": "compact_update",
+   "request_id": "rover_1/1",
+   "requester": "rover_1",
+   "route_id": "route_b",
+   "sent_s": 28.0,
+   "sequence": 1,
+   "t": 28.0,
+   "who": "rover_1"
+  },
+  {
+   "answers": "rover_1/1",
+   "confidence": 0.903,
+   "event": "capture",
+   "observation": 1,
+   "report_id": "drone_1/3",
+   "route_id": "route_b",
+   "t": 29.229,
+   "who": "drone_1"
+  },
+  {
+   "capture_time_s": 29.229,
+   "confidence": 0.903,
+   "event": "report_received",
+   "gap": 0,
+   "late": false,
+   "observation": 1,
+   "outcome": "stored",
+   "report_id": "drone_1/3",
+   "request_id": "rover_1/1",
+   "route_id": "route_b",
+   "t": 29.675,
+   "who": "rover_1"
+  },
+  {
+   "beliefs": {
+    "route_a": 0.195,
+    "route_b": 0.903
+   },
+   "candidate": "route_b",
+   "event": "route_chosen",
+   "expected_loss_s": 0.705,
+   "move": "go",
+   "route_id": "route_b",
+   "t": 29.675,
+   "trigger": "reply received",
+   "who": "rover_1"
+  },
+  {
+   "answers": null,
+   "confidence": 0.821,
+   "event": "capture",
+   "observation": 2,
+   "report_id": "drone_1/4",
+   "route_id": "route_a",
+   "t": 36.2,
+   "who": "drone_1"
+  },
+  {
+   "capture_time_s": 36.2,
+   "confidence": 0.821,
+   "event": "report_received",
+   "gap": 0,
+   "late": false,
+   "observation": 2,
+   "outcome": "stored",
+   "report_id": "drone_1/4",
+   "request_id": "",
+   "route_id": "route_a",
+   "t": 36.552,
+   "who": "rover_1"
+  },
+  {
+   "answers": null,
+   "confidence": 0.84,
+   "event": "capture",
+   "observation": 2,
+   "report_id": "drone_1/5",
+   "route_id": "route_b",
+   "t": 51.8,
+   "who": "drone_1"
+  },
+  {
+   "capture_time_s": 51.8,
+   "confidence": 0.84,
+   "event": "report_received",
+   "gap": 0,
+   "late": false,
+   "observation": 2,
+   "outcome": "stored",
+   "report_id": "drone_1/5",
+   "request_id": "",
+   "route_id": "route_b",
+   "t": 52.259,
+   "who": "rover_1"
+  },
+  {
+   "answers": null,
+   "confidence": 0.516,
+   "event": "capture",
+   "observation": 3,
+   "report_id": "drone_1/6",
+   "route_id": "route_a",
+   "t": 67.4,
+   "who": "drone_1"
+  },
+  {
+   "capture_time_s": 67.4,
+   "confidence": 0.516,
+   "event": "report_received",
+   "gap": 0,
+   "late": false,
+   "observation": 3,
+   "outcome": "stored",
+   "report_id": "drone_1/6",
+   "request_id": "",
+   "route_id": "route_a",
+   "t": 67.781,
+   "who": "rover_1"
+  },
+  {
+   "event": "rover_confirmed",
+   "route_id": "route_b",
+   "status": "clear",
+   "t": 70.955,
+   "who": "rover_1"
+  },
+  {
+   "event": "inspect_from_p",
+   "route_id": "route_a",
+   "t": 70.955,
+   "who": "rover_1"
+  },
+  {
+   "answers": null,
+   "confidence": 0.787,
+   "event": "capture",
+   "observation": 2,
+   "report_id": "drone_1/7",
+   "route_id": "route_b",
+   "t": 83.0,
+   "who": "drone_1"
+  },
+  {
+   "event": "rover_confirmed",
+   "route_id": "route_a",
+   "status": "blocked",
+   "t": 89.915,
+   "who": "rover_1"
+  },
+  {
+   "answers": null,
+   "confidence": 0.742,
+   "event": "capture",
+   "observation": 2,
+   "report_id": "drone_1/8",
+   "route_id": "route_a",
+   "t": 98.6,
+   "who": "drone_1"
+  },
+  {
+   "capture_time_s": 98.6,
+   "confidence": 0.742,
+   "event": "report_received",
+   "gap": 1,
+   "late": false,
+   "observation": 2,
+   "outcome": "stored",
+   "report_id": "drone_1/8",
+   "request_id": "",
+   "route_id": "route_a",
+   "t": 99.059,
+   "who": "rover_1"
+  },
+  {
+   "event": "final_report",
+   "report": {
+    "route_a": {
+     "by": "rover",
+     "evidence": "rover_1 drove it",
+     "label": "blocked"
+    },
+    "route_b": {
+     "by": "rover",
+     "evidence": "rover_1 drove it",
+     "label": "clear"
+    }
+   },
+   "t": 106.6,
+   "who": "rover_1"
+  }
+ ],
+ "variant": "finish_the_job"
+}

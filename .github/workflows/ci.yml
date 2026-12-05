@@ -11,10 +11,14 @@ jobs:
     container:
       image: rostooling/setup-ros-docker:ubuntu-noble-latest
     steps:
+      - name: Install LangGraph (M5 operator graph; no rosdep key)
+        run: |
+          apt-get update && apt-get install -y python3-pip
+          pip3 install --user --break-system-packages langgraph
       - name: Build and run tests
         uses: ros-tooling/action-ros-ci@v0.4
         with:
-          package-name: cai_interfaces cai_link_relay cai_bringup cai_rover cai_eval
+          package-name: cai_interfaces cai_link_relay cai_bringup cai_rover cai_eval cai_operator
           target-ros2-distro: jazzy
           # Private repo: let the action clone it with the workflow's built-in token
           import-token: ${{ secrets.GITHUB_TOKEN }}
