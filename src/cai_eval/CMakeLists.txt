@@ -12,6 +12,7 @@ install(PROGRAMS
   scripts/run_experiments.py
   scripts/score_demo.py
   scripts/drone_fixture_node.py
+  scripts/llm_agreement.py
   DESTINATION lib/${PROJECT_NAME})
 install(DIRECTORY launch DESTINATION share/${PROJECT_NAME})
 

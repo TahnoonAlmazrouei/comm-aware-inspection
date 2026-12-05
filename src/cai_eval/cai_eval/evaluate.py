@@ -30,6 +30,11 @@ def score(run: dict) -> dict:
     s['choice_mattered'] = int(len(set(blocked.values())) == 2 and bool(chosen))
     s['first_choice_right'] = int(s['choice_mattered'] == 1
                                   and not blocked[chosen[0]['route_id']])
+    # LLM arm (M4): was the answer used, or did the fallback decide? (0 for other methods)
+    junction = [e for e in run['trace'] if e['event'] == 'junction']
+    s['llm_calls'] = sum(1 for e in junction if 'llm_fallback' in e)
+    s['llm_fallbacks'] = sum(1 for e in junction if e.get('llm_fallback'))
+    s['llm_latencies_s'] = [e['llm_latency_s'] for e in junction if 'llm_latency_s' in e]
     s['mission_time_s'] = run['mission_time_s']
     s['reached_p'] = int(run['reached_p'])
     return s

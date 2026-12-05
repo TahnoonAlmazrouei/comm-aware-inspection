@@ -119,11 +119,18 @@ def always_request(x: RequestInputs, cfg: RoverConfig) -> Dict:
     return {'request': True, 'why': 'always requests (upper bound on bytes)'}
 
 
+def llm(x: RequestInputs, cfg: RoverConfig) -> Dict:
+    """M4: a local LLM decides; schema + fallback in llm_schema.py, client in llm_arm.py."""
+    from cai_rover.llm_arm import llm_decide   # imported on first use: no LLM code otherwise
+    return llm_decide(x, cfg)
+
+
 METHODS: Dict[str, Method] = {
     'compact_only': never_request,
     'fixed_threshold': fixed_threshold,
     'value_of_evidence': value_rule,
     'always_request': always_request,
+    'llm': llm,
 }
 
 
