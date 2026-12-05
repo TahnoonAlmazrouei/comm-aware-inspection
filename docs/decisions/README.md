@@ -12,6 +12,7 @@ An ADR is never edited after it is accepted; if we change our mind, a new ADR **
 | [0005](0005-synthetic-observation-fixture.md) | Synthetic observation fixture before perception | Accepted |
 | [0006](0006-link-profile-values.md) | Link profile values: assumed stress settings | Accepted |
 | [0007](0007-mission-scoring-finish-the-job.md) | Mission scoring: finish the job, deadline from road lengths | Accepted (M3) |
+| [0008](0008-llm-arm-runtime-and-fairness.md) | LLM arm: local runtime, model, fairness rules | Accepted (M4) |
 
 ## Template
 
