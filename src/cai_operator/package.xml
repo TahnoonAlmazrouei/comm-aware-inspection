@@ -2,8 +2,8 @@
 <?xml-model href="http://download.ros.org/schema/package_format3.xsd" schematypens="http://www.w3.org/2001/XMLSchema"?>
 <package format="3">
   <name>cai_operator</name>
-  <version>0.1.0</version>
-  <description>Operator report agent (M5): evidence-backed mission reports from run traces, with a citation checker.</description>
+  <version>0.2.0</version>
+  <description>Operator agents: evidence-backed mission reports (M5) and a tool-using LangGraph investigator with FAISS memory of past missions (M6), all behind a citation checker.</description>
   <maintainer email="tahnoonalmazrouei84@gmail.com">Tahnoon Almazrouei</maintainer>
   <license>Apache-2.0</license>
 
@@ -13,6 +13,8 @@
   <!-- LLM client (llm_arm.py) and observation codes come from the rover package -->
   <exec_depend>cai_rover</exec_depend>
   <exec_depend>python3-jsonschema</exec_depend>
+  <exec_depend>python3-numpy</exec_depend>
+  <!-- langgraph and faiss-cpu have no rosdep keys: pip install (setup in docs/lessons/m6-summary.md, CI installs them) -->
 
   <test_depend>ament_cmake_pytest</test_depend>
   <test_depend>python3-jsonschema</test_depend>
