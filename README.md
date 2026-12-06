@@ -2,6 +2,21 @@
 
 A ROS 2 and Gazebo research project with a local AI stack and an Unreal Engine showcase. Survey 04 and a Husky rover exchange evidence over a simulated lossy radio link while inspecting roads at a fictional Al Ain–inspired depot.
 
+<p align="center">
+  <img alt="ROS 2 Jazzy" src="https://img.shields.io/badge/ROS_2-Jazzy-22314E">
+  <img alt="Gazebo Harmonic" src="https://img.shields.io/badge/Gazebo-Harmonic-E77B30">
+  <img alt="C++ and Python" src="https://img.shields.io/badge/Code-C%2B%2B_%2F_Python-365B9C">
+  <img alt="Qwen3-VL and Falcon-H1" src="https://img.shields.io/badge/Models-Qwen3--VL_%2F_Falcon--H1-5949A3">
+</p>
+<p align="center">
+  <img alt="QLoRA and DPO" src="https://img.shields.io/badge/Training-QLoRA_%2F_DPO-833C76">
+  <img alt="llama.cpp and vLLM" src="https://img.shields.io/badge/Serving-llama.cpp_%2F_vLLM-38727D">
+  <img alt="LangGraph and FAISS" src="https://img.shields.io/badge/Agents-LangGraph_%2F_FAISS-397653">
+  <img alt="Unreal Engine and Blender" src="https://img.shields.io/badge/Showcase-Unreal_5.5_%2F_Blender-313745">
+</p>
+
+![Animated illustration of the Husky stopping at junction J, requesting evidence from Survey 04, receiving a reply, then driving and confirming Route A clear.](docs/media/depot-banner.gif)
+
 [![Husky driving Route A in the Unreal replay. Click to watch the demo.](docs/media/depot-showcase.jpg)](docs/media/depot-showcase.mp4?raw=1)
 
 **[Watch the 26-second demo](docs/media/depot-showcase.mp4?raw=1)** · [Technologies and lessons](#technologies-and-lessons) · [Quickstart](#quickstart) · [Experiment results](docs/results/README.md)
