@@ -14,6 +14,7 @@ An ADR is never edited after it is accepted; if we change our mind, a new ADR **
 | [0007](0007-mission-scoring-finish-the-job.md) | Mission scoring: finish the job, deadline from road lengths | Accepted (M3) |
 | [0008](0008-llm-arm-runtime-and-fairness.md) | LLM arm: local runtime, model, fairness rules | Accepted (M4) |
 | [0009](0009-operator-agent-rules-label-llm-explains.md) | Operator agent: rules label, LLM explains, checker guards | Accepted (M5) |
+| [0010](0010-investigator-agent-tools-memory.md) | Investigator agents (single and supervisor team): LLM plans tool calls, code executes, FAISS memory | Accepted (M6) |
 
 ## Template
 

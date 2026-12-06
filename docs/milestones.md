@@ -46,13 +46,14 @@ run is "simulated (Gazebo demo)". Never mix them in one table.
 
 ---
 
-## After applying (in order)
+## Speed mode (6-7 Dec 2026, before applying)
 
-| ID | Milestone | Skills | Time |
-|---|---|---|---|
-| M5 | Operator agent: LangGraph over traces, cites report/decision IDs, 10 checked questions | Agents, tools | 1 day |
-| M6 | PPO arm for the request decision, same table | RL | 1 day |
-| M7 | VLM observer replaces the synthetic drone fixture: Gazebo renders, LoRA, calibration, RescueNet check | VLM, LoRA | 2 days |
-| M8 | Distil + DPO the LLM arm from mission outcomes; FAISS/Redis memory; vLLM serving | Alignment, vector DBs | 2 days |
-| M9 | Nav2 rover (maps, AMCL, waypoints) replaces the scripted rover; image-sharing baseline | Navigation | 2 days |
-| M10 | PX4 drone, Jetson deployment, second rover | Robotics, edge | later |
+| ID | Milestone | Status |
+|---|---|---|
+| M5 | Operator report agent: LangGraph router, reporter + analyst behind a checker, 10 checked questions | done |
+| M6 | LangGraph investigator: LLM plans tool calls, FAISS memory of past missions, checkpointer, 25-question eval with baselines (ADR-0010) | done |
+| M7 | Zero-shot VLM observer + confidence calibration replaces the synthetic fixture | next |
+| M8 | vLLM serving + benchmark vs llama.cpp; DPO on the LLM decision arm from counterfactual outcome pairs, held-out seeds | |
+| M9 | Optional: rover decision stack on the Jetson Orin Nano, measured latency | |
+
+Deferred: VLM fine-tuning, PPO, RescueNet check, Nav2 rover, PX4 drone.
