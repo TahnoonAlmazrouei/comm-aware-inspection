@@ -53,11 +53,12 @@ FIXTURE_LABEL = ('simulated (fast loop, synthetic observations, assumed link pro
 
 
 def run_mission(seed: int, link: str, method: str, cfg: RoverConfig = RoverConfig(),
-                variant: str = 'finish_the_job', observer=None) -> dict:
+                variant: str = 'finish_the_job', observer=None, policy=None) -> dict:
     """One mission, scored later by evaluate.score().
 
     observer: None = synthetic fixture (ADR-0005); or a VlmTable (M7, ADR-0011): drone answers
     come from the zero-shot VLM on Gazebo frames. Everything else is identical.
+    policy: optional evaluator-side method. It receives only the rover's request inputs and cfg.
     """
     deadline_s = VARIANTS[variant]['deadline_s']
     inspect_after_p = VARIANTS[variant]['inspect_after_p']
@@ -73,6 +74,10 @@ def run_mission(seed: int, link: str, method: str, cfg: RoverConfig = RoverConfi
         from cai_eval.vlm_observer import LABEL, VlmObserver
         drone = VlmObserver(seed, observer)   # gets answers only, never the truth
         label = (f'{LABEL}; fast loop, assumed link profile ADR-0006, robot motion scripted')
+    method_label = method
+    if policy is not None:
+        # Evaluator policies supply their own verdict below; use a registered rover method.
+        method = 'compact_only'
     brain = RoverBrain(method, LinkBelief(prof.name, prof.base_delay_s, prof.jitter_s,
                                           prof.drop_prob, prof.bandwidth_bps), cfg)
     world_log = []
@@ -122,7 +127,11 @@ def run_mission(seed: int, link: str, method: str, cfg: RoverConfig = RoverConfi
             obs, conf = drone.survey(data['route'])
             drone_send(t, data['route'], obs, conf, 'report')
         elif kind == 'rover_at_j':
-            req = brain.at_junction(t)
+            if policy is None:
+                req = brain.at_junction(t)
+            else:
+                inputs = brain.request_inputs(t)
+                req = brain.apply_junction_decision(inputs, policy(inputs, cfg), method_label)
             if req is None:
                 drive(t, brain.choose_route(t, 'no request'), True)
             else:
@@ -188,7 +197,7 @@ def run_mission(seed: int, link: str, method: str, cfg: RoverConfig = RoverConfi
     return {
         'label': label,
         'observer': 'fixture' if observer is None else 'vlm',
-        'seed': seed, 'link': link, 'method': method, 'deadline_s': deadline_s,
+        'seed': seed, 'link': link, 'method': method_label, 'deadline_s': deadline_s,
         'variant': variant, 'inspect_after_p': inspect_after_p,
         'final_report': report,
         'mission_time_s': round(state['end_s'] if state['end_s'] is not None else deadline_s, 3),

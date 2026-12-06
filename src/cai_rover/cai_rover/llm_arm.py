@@ -154,7 +154,7 @@ class HttpClient:
             'cache_prompt': False,
         }
 
-    def complete(self, messages: List[Dict], schema: Dict) -> str:
+    def complete_response(self, messages: List[Dict], schema: Dict) -> Dict:
         body = json.dumps(self.payload(messages, schema)).encode()
         req = urllib.request.Request(self.s.url + '/chat/completions', data=body,
                                      headers={'Content-Type': 'application/json'})
@@ -170,10 +170,10 @@ class HttpClient:
             raise LLMError(kind, str(e.reason))
         except ValueError as e:
             raise LLMError('http_error', f'server reply is not JSON: {e}')
-        try:
-            return reply['choices'][0]['message']['content']
-        except (KeyError, IndexError, TypeError):
-            raise LLMError('http_error', f'unexpected reply shape: {str(reply)[:200]}')
+        return reply
+
+    def complete(self, messages: List[Dict], schema: Dict) -> str:
+        return response_text(self.complete_response(messages, schema))
 
     def served_model(self) -> Optional[str]:
         """GET /models: the model file the server actually loaded (part of the cache key)."""
@@ -191,6 +191,28 @@ class HttpClient:
                 return r.status == 200, r.read().decode()[:200]
         except Exception as e:  # noqa: BLE001 - any failure means "not ready"
             return False, str(e)
+
+
+def response_text(reply: Dict) -> str:
+    try:
+        text = reply['choices'][0]['message']['content']
+    except (KeyError, IndexError, TypeError):
+        raise LLMError('http_error', f'unexpected reply shape: {str(reply)[:200]}')
+    if not isinstance(text, str):
+        raise LLMError('http_error', 'response content must be text')
+    return text
+
+
+def parse_decision(text: str, validator) -> Dict:
+    """Validate the same response object for the rover and the M8 benchmark."""
+    try:
+        obj = json.loads(text)
+    except (TypeError, ValueError):
+        raise LLMError('not_json', repr(text)[:200])
+    errors = sorted(validator.iter_errors(obj), key=lambda e: list(e.path))
+    if errors:
+        raise LLMError('schema_invalid', errors[0].message[:200])
+    return obj
 
 
 class AnswerCache:
@@ -248,13 +270,7 @@ class LLMArm:
             text = self.client.complete(messages, self.schema)
             latency, cached = time.perf_counter() - t0, False
             # Only usable answers are cached: a failure is retried on the next run.
-        try:
-            obj = json.loads(text)
-        except (TypeError, ValueError):
-            raise LLMError('not_json', repr(text[:200]))
-        errors = sorted(self.validator.iter_errors(obj), key=lambda e: list(e.path))
-        if errors:
-            raise LLMError('schema_invalid', errors[0].message[:200])
+        obj = parse_decision(text, self.validator)
         if not cached:
             self.cache.put(key, text, latency, self.prompt_version)
         return obj, latency, cached, text

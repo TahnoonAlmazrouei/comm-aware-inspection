@@ -22,7 +22,7 @@ if(BUILD_TESTING)
   find_package(ament_cmake_pytest REQUIRED)
   # Source folders first, so tests import the code you just edited.
   set(SRC ${CMAKE_CURRENT_SOURCE_DIR}/..)
-  foreach(t link_model mission calibration degrade vlm_client vlm_observer)
+  foreach(t link_model mission calibration degrade vlm_client vlm_observer m8)
     ament_add_pytest_test(test_${t} test/test_${t}.py
       APPEND_ENV PYTHONPATH=${CMAKE_CURRENT_SOURCE_DIR}:${SRC}/cai_rover:${SRC}/cai_bringup
       TIMEOUT 120)

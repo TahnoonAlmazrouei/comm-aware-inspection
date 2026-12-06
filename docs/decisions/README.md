@@ -16,6 +16,8 @@ An ADR is never edited after it is accepted; if we change our mind, a new ADR **
 | [0009](0009-operator-agent-rules-label-llm-explains.md) | Operator agent: rules label, LLM explains, checker guards | Accepted (M5) |
 | [0010](0010-investigator-agent-tools-memory.md) | Investigator agents (single and supervisor team): LLM plans tool calls, code executes, FAISS memory | Accepted (M6) |
 | [0011](0011-zero-shot-vlm-observer.md) | Zero-shot VLM drone observer (offline frames, synthetic haze), calibration on seeds 0-99 | Accepted (M7) |
+| [0012](0012-m8-serving-benchmark.md) | Matched vLLM and llama.cpp decision benchmark | Accepted (M8) |
+| [0013](0013-m8-counterfactual-dpo.md) | Counterfactual preference data and held-out split for DPO | Accepted (M8) |
 
 ## Template
 

@@ -8,7 +8,7 @@ each road **confirmed clear**, **confirmed blocked**, or **unresolved**.
 **Research question.** At the same mission time and communication budget, does requesting evidence
 based on the rover's next decision improve how many road conditions the team correctly confirms?
 
-> **Status: M7 experiments and local validation complete; PR/CI pending.** ROS 2 Jazzy,
+> **Status: M8 experiments complete.** ROS 2 Jazzy,
 > Gazebo Harmonic, a C++ link relay, Python decision logic, local LLM/VLM inference, and
 > LangGraph operator agents with tools and FAISS memory. Results distinguish the synthetic
 > fixture from the calibrated VLM observer. Robot motion is scripted; **simulation only**
@@ -166,6 +166,21 @@ classification accuracy, and the fixture is a constructed reference, not measure
 
 Results and limitations: [docs/results/m7-vlm-observer.md](docs/results/m7-vlm-observer.md).
 Implementation notes: [docs/lessons/m7-summary.md](docs/lessons/m7-summary.md).
+
+## Decision policies: local serving and DPO (M8)
+
+**Measured on an RTX 5060 Laptop GPU:** on the same Qwen2.5-1.5B-Instruct decision workload,
+llama.cpp served 4.723 valid requests/s at concurrency four, versus 0.386 for vLLM 0.10.2 in
+eager mode. Both chose the same action on 60/60 cases at each tested concurrency.
+
+**Simulated policy evaluation:** a QLoRA adapter trained on 292 counterfactual preference pairs
+from seeds 0–99. On held-out seeds 100–199, the base requested evidence in all 300 missions
+and the adapter requested in zero, with zero fallbacks in either arm. The adapter matched
+the no-request rule, scoring better than the base on degraded links and blackout, and worse
+on good links. It did not beat the best rule in any link setting.
+
+[Benchmark and held-out results](docs/results/m8-vllm-dpo.md) ·
+[Implementation and validation](docs/lessons/m8-summary.md)
 
 ## Run it
 

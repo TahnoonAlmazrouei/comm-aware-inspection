@@ -211,10 +211,16 @@ class RoverBrain:
         """Ask the method. Returns the request to send, or None to decide right away."""
         x = self.request_inputs(now_s)
         verdict = METHODS[self.method](x, self.cfg)
+        return self.apply_junction_decision(x, verdict, self.method)
+
+    def apply_junction_decision(self, x: RequestInputs, verdict: Dict,
+                                method_label: str) -> Optional[Dict]:
+        """Apply and record a policy verdict from these junction inputs."""
+        now_s = x.now_s
         inputs = asdict(x)
         inputs['costs'] = asdict(x.costs)
         inputs.pop('offer')
-        self.log(now_s, 'junction', method=self.method, inputs=_rounded(inputs), **verdict)
+        self.log(now_s, 'junction', method=method_label, inputs=_rounded(inputs), **verdict)
         if not verdict['request']:
             return None
         self._req_seq += 1
