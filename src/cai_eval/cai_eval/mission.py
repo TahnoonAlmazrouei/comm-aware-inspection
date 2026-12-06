@@ -48,9 +48,17 @@ VARIANTS = {
 }
 
 
+FIXTURE_LABEL = ('simulated (fast loop, synthetic observations, assumed link profile ADR-0006, '
+                 'robot motion scripted)')
+
+
 def run_mission(seed: int, link: str, method: str, cfg: RoverConfig = RoverConfig(),
-                variant: str = 'finish_the_job') -> dict:
-    """One mission, scored later by evaluate.score()."""
+                variant: str = 'finish_the_job', observer=None) -> dict:
+    """One mission, scored later by evaluate.score().
+
+    observer: None = synthetic fixture (ADR-0005); or a VlmTable (M7, ADR-0011): drone answers
+    come from the zero-shot VLM on Gazebo frames. Everything else is identical.
+    """
     deadline_s = VARIANTS[variant]['deadline_s']
     inspect_after_p = VARIANTS[variant]['inspect_after_p']
     layout = place_debris(seed)
@@ -59,7 +67,12 @@ def run_mission(seed: int, link: str, method: str, cfg: RoverConfig = RoverConfi
     prof = PROFILES[link]
     links = {'report': LinkModel(prof, seed * 10 + 0), 'request': LinkModel(prof, seed * 10 + 1),
              'reply': LinkModel(prof, seed * 10 + 2)}
-    drone = DroneFixture(seed, truth)
+    if observer is None:
+        drone, label = DroneFixture(seed, truth), FIXTURE_LABEL
+    else:
+        from cai_eval.vlm_observer import LABEL, VlmObserver
+        drone = VlmObserver(seed, observer)   # gets answers only, never the truth
+        label = (f'{LABEL}; fast loop, assumed link profile ADR-0006, robot motion scripted')
     brain = RoverBrain(method, LinkBelief(prof.name, prof.base_delay_s, prof.jitter_s,
                                           prof.drop_prob, prof.bandwidth_bps), cfg)
     world_log = []
@@ -173,8 +186,8 @@ def run_mission(seed: int, link: str, method: str, cfg: RoverConfig = RoverConfi
     report = brain.final_report(deadline_s)
     trace = sorted(world_log + brain.trace, key=lambda e: e['t'])
     return {
-        'label': 'simulated (fast loop, synthetic observations, assumed link profile ADR-0006, '
-                 'robot motion scripted)',
+        'label': label,
+        'observer': 'fixture' if observer is None else 'vlm',
         'seed': seed, 'link': link, 'method': method, 'deadline_s': deadline_s,
         'variant': variant, 'inspect_after_p': inspect_after_p,
         'final_report': report,

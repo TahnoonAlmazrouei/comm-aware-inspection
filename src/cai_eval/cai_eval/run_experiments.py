@@ -20,19 +20,24 @@ import sys
 from cai_eval.evaluate import score
 from cai_eval.mission import VARIANTS, run_mission
 
+FIXTURE_TABLE_LABEL = 'simulated (fast loop, synthetic observations, robot motion scripted)'
+VLM_TABLE_LABEL = ('simulated (fast loop; drone answers from a zero-shot VLM on Gazebo renders '
+                   '+ synthetic haze, calibrated on seeds 0-99; robot motion scripted)')
+
 METHODS = ['compact_only', 'fixed_threshold', 'value_of_evidence', 'always_request']
 ALL_METHODS = METHODS + ['llm']
 LINKS = ['good', 'degraded', 'blackout']
 FIRST_SEED = 100
 
 
-def run_all(seeds, methods=METHODS, links=LINKS, out=None, variant='finish_the_job'):
+def run_all(seeds, methods=METHODS, links=LINKS, out=None, variant='finish_the_job',
+            observer=None):
     rows, per_seed = [], {}
     for link in links:
         for method in methods:
             scores = []
             for seed in seeds:
-                run = run_mission(seed, link, method, variant=variant)
+                run = run_mission(seed, link, method, variant=variant, observer=observer)
                 s = score(run)
                 scores.append(s)
                 per_seed[(method, link, seed)] = s
@@ -74,7 +79,7 @@ def aggregate(method, link, scores, seeds, per_seed):
     return row
 
 
-def markdown(rows, n_seeds, variant):
+def markdown(rows, n_seeds, variant, label=FIXTURE_TABLE_LABEL):
     head = ('| Link | Method | Correct | Incorrect | Unresolved | Requests (replied in time) '
             '| First choice right | Bytes/run (requests) | Mission time (s) | Reached P '
             '| Seeds better/same/worse than compact |')
@@ -82,7 +87,7 @@ def markdown(rows, n_seeds, variant):
     lines = [
         f'### Mission variant `{variant}` (deadline {v["deadline_s"]} s, '
         f'inspect after P: {v["inspect_after_p"]})', '',
-        f'Results: **simulated (fast loop, synthetic observations, robot motion scripted)**. '
+        f'Results: **{label}**. '
         f'Link values are assumed stress settings (ADR-0006). {n_seeds} held-out seeds per cell, '
         f'{2 * n_seeds} route labels per cell. "First choice right": runs where exactly one '
         f'route was blocked and the rover drove the clear one first.', '', head,
@@ -138,15 +143,30 @@ def main(argv=None):
     ap.add_argument('--out', default=os.path.expanduser('~/cai_runs/m3'))
     ap.add_argument('--methods', nargs='+', default=METHODS, choices=ALL_METHODS)
     ap.add_argument('--links', nargs='+', default=LINKS)
+    ap.add_argument('--observer', choices=['fixture', 'vlm'], default='fixture',
+                    help='M7: vlm = drone answers from vlm_table.json (vlm_calibrate.py)')
+    ap.add_argument('--vlm-table', default=os.path.expanduser('~/cai_runs/m7/vlm_table.json'))
     a = ap.parse_args(argv)
     seeds = list(range(a.first_seed, a.first_seed + a.seeds))
+    observer, label = None, FIXTURE_TABLE_LABEL
+    if a.observer == 'vlm':
+        from cai_eval.vlm_observer import VlmTable
+        observer, label = VlmTable.load(a.vlm_table), VLM_TABLE_LABEL
+        missing = sorted(set(seeds) - set(observer.seeds()))
+        if missing:
+            sys.exit(f'{a.vlm_table} has no VLM answers for seeds {missing[:5]}... '
+                     f'(run capture_frames.py and vlm_observe.py for them)')
+        if min(seeds) < observer.meta.get('calibration_seeds', [0, 100])[1]:
+            print('WARNING: some seeds were used to fit the calibration: not held out.')
     if 'llm' in a.methods:
         check_llm_server()
     rows, md = [], ''
     for variant in VARIANTS:
-        r = run_all(seeds, a.methods, a.links, a.out, variant)
+        r = run_all(seeds, a.methods, a.links, a.out, variant, observer)
+        for row in r:
+            row['observer'] = a.observer
         rows += r
-        md += markdown(r, len(seeds), variant) + '\n'
+        md += markdown(r, len(seeds), variant, label) + '\n'
         if llm_markdown(r):
             md += llm_markdown(r) + '\n'
     os.makedirs(a.out, exist_ok=True)
