@@ -1,46 +1,62 @@
-# Communication-Aware Multi-Robot Infrastructure Inspection
+<h1 align="center">Communication-Aware Multi-Robot Infrastructure Inspection</h1>
 
-A ROS 2 and Gazebo research project with a local AI stack and an Unreal Engine showcase. Survey 04 and a Husky rover exchange evidence over a simulated lossy radio link while inspecting roads at a fictional Al Ain–inspired depot.
+<p align="center"><strong>ROS 2 and Gazebo simulation, local AI decision policies, and an Unreal Engine mission replay.</strong></p>
+<p align="center">Survey 04, the project’s civilian drone, and a Husky rover inspect service roads at a fictional Al Ain–inspired depot after rain.</p>
 
-[![Husky driving Route A in the Unreal replay. Click to watch the demo.](docs/media/depot-showcase.jpg)](docs/media/depot-showcase.mp4?raw=1)
+<p align="center">
+  <img alt="ROS 2 Jazzy" src="https://img.shields.io/badge/ROS_2-Jazzy-22314E">
+  <img alt="Gazebo Harmonic" src="https://img.shields.io/badge/Gazebo-Harmonic-E77B30">
+  <img alt="C++ and Python" src="https://img.shields.io/badge/Code-C%2B%2B_%2F_Python-365B9C">
+  <img alt="Qwen3-VL and Falcon-H1" src="https://img.shields.io/badge/Models-Qwen3--VL_%2F_Falcon--H1-5949A3">
+</p>
+<p align="center">
+  <img alt="QLoRA and DPO" src="https://img.shields.io/badge/Training-QLoRA_%2F_DPO-833C76">
+  <img alt="llama.cpp and vLLM" src="https://img.shields.io/badge/Serving-llama.cpp_%2F_vLLM-38727D">
+  <img alt="LangGraph and FAISS" src="https://img.shields.io/badge/Agents-LangGraph_%2F_FAISS-397653">
+  <img alt="Unreal Engine and Blender" src="https://img.shields.io/badge/Showcase-Unreal_5.5_%2F_Blender-313745">
+</p>
 
-**[Watch the 26-second demo](docs/media/depot-showcase.mp4?raw=1)** · [Technologies and lessons](#technologies-and-lessons) · [Quickstart](#quickstart) · [Experiment results](docs/results/README.md)
+![Animated illustration of the Husky stopping at junction J, requesting evidence from Survey 04, receiving a reply, then driving and confirming Route A clear.](docs/media/depot-banner.gif)
 
-The video shows a recorded Gazebo mission rendered in Unreal Engine 5.5.4. It follows the Husky’s evidence request, Survey 04’s reply, the drive, and the rover’s lidar-backed Route A verdict. This pilot used synthetic aerial observations. The Qwen3-VL observer runs in a separate experiment.
+![Survey 04 and the Husky rover on a damp service lane at the depot](docs/media/depot-showcase.jpg)
 
-## System at a glance
+## Demo and findings
 
-```mermaid
-flowchart TD
-    G["Gazebo robots and sensors"] --> D["Drone route reports"]
-    D <-->|"Evidence messages"| L["C++ radio relay"]
-    L <-->|"Evidence messages"| R["Rover decision and lidar check"]
-    G -->|"Lidar"| R
-    G -->|"Robot poses"| T["Run recording"]
-    R -->|"Logged events and verdicts"| T
-    T --> O["LangGraph operator"]
-    T --> E["Evaluator"]
-    T --> U["Unreal replay"]
-```
+The 26-second Unreal replay follows the Husky’s evidence request, the drone’s reply, the route choice, and the rover’s lidar-backed verdict on Route A.
 
-The rover’s evidence store deduplicates reports, favors newer observations, and expires old evidence. At junction J, a configured policy decides whether to ask for more evidence. Shared rule-based code chooses the route and records **confirmed clear**, **confirmed blocked**, or **unresolved**. The evaluator alone reads persisted ground truth. [Decision code](src/cai_rover/cai_rover/decision.py) · [Evidence store](src/cai_rover/cai_rover/evidence_store.py) · [Architecture decisions](docs/decisions/README.md)
+<!-- Replace the next link with the video's GitHub user-attachments URL on its own line for inline playback. -->
+[View the demo video in the repository](docs/media/depot-showcase.mp4)
+
+**Research question.** At the same mission deadline and radio budget, does requesting evidence when it could change the rover’s next action improve confirmed routes compared with a fixed confidence threshold over a lossy link?
+
+**Limits.** Simulation only, with scripted motion and assumed link conditions. The showcase uses synthetic aerial observations. The VLM experiment evaluates separate Gazebo-rendered images.
+
+| Experiment | Key finding |
+|---|---|
+| **Evidence requests** | On the degraded link, value of evidence made **45 requests vs. 101** for fixed threshold. Correct confirmations were essentially unchanged at **353 vs. 352 of 400** route labels. |
+| **Operator tools** | Answer accuracy on the keyed question set rose from **43% to 93%** with trace tools, a keyword router, and a Falcon writer. |
+| **Zero-shot VLM** | Calibrated Qwen3-VL reached **57.4% accuracy** on held-out simulated observations. Expected calibration error fell from **0.458 to 0.062**. |
+
+[Full results, setup, and limitations](docs/results/README.md)
 
 ## Technologies and lessons
 
-| Area and tools | What I used them for | What I learned |
+The rover’s evidence store deduplicates reports and expires stale observations. At junction J, a policy decides whether to request extra evidence. Shared rule-based code chooses the route and records **confirmed clear**, **confirmed blocked**, or **unresolved**. The evaluator alone reads persisted ground truth. [Decision code](src/cai_rover/cai_rover/decision.py) · [Evidence store](src/cai_rover/cai_rover/evidence_store.py)
+
+| Technologies | What I used them for | What I learned |
 |---|---|---|
-| **Robotics and simulation**<br>ROS 2 Jazzy, Gazebo Harmonic, `ros_gz`, `rclpy`, SDF | Built seeded worlds and scripted drone and rover motion. Connected ROS nodes, topics, launch files, and pose services for cameras, lidar, and robot motion. The base world has two routes, and the showcase has four with canopy occlusion. [ROS launch](src/cai_bringup/launch/facility.launch.py) · [Showcase world](src/cai_bringup/worlds/facility_rich.sdf) | A fixed seed makes scene changes reproducible. Aerial occlusion and ground lidar can produce different evidence about the same route. |
-| **Networking and decisions**<br>C++, `rclcpp`, Python, link emulation | Built a relay for delay, jitter, drops, duplicates, bandwidth limits, and blackouts on simulation time. Compared request policies using a shared rover decision and evaluator. [Fault model](src/cai_link_relay/src/fault_model.cpp) · [Value of evidence](src/cai_rover/cai_rover/value_of_evidence.py) | The benefit of a reply depends on whether it can arrive in time and change the action. Reported outcomes and byte costs both matter. |
-| **LLMs and multimodal perception**<br>Falcon-H1, Qwen3-VL, prompt engineering, token scores, JSON Schema | Prompted Falcon-H1 for a validated request/proceed decision. Used Qwen3-VL yes/no token probabilities on Gazebo images and fitted isotonic calibration on separate seeds. [LLM policy](src/cai_rover/cai_rover/llm_arm.py) · [JSON schema](src/cai_rover/cai_rover/llm_schema.py) · [VLM client](src/cai_eval/cai_eval/vlm_client.py) · [Calibration](src/cai_eval/cai_eval/calibration.py) | A valid JSON answer can still be a poor decision. Confidence calibration and classification accuracy measure different properties. |
-| **Fine-tuning and evaluation**<br>Hugging Face Transformers, PyTorch, TRL, PEFT, LoRA / QLoRA, DPO | Replayed request and proceed from the same junction state, scored the outcomes using time, bytes, and mission reward, and trained a Qwen2.5-1.5B adapter. Used 4-bit NF4, BF16 compute, chat tokenization and truncation checks, and held-out seeds. [Preference pairs](src/cai_eval/cai_eval/m8/pairs.py) · [Training](src/cai_eval/cai_eval/m8/train.py) · [Evaluation](src/cai_eval/cai_eval/m8/evaluate.py) | Preference balance matters. Evaluating against simple rules reveals when a trained adapter has learned one default action. |
-| **Local inference and GPU profiling**<br>llama.cpp, vLLM, CUDA | Ran quantized models locally and benchmarked both servers on the same Qwen2.5-1.5B prompts on an RTX 5060 laptop GPU. Recorded latency, throughput, VRAM, and action agreement. [Serving benchmark](src/cai_eval/cai_eval/m8/benchmark.py) | Serving comparisons depend on model format, concurrency, and engine settings. Decision agreement answers a separate question from speed. |
-| **Agents, memory, and symbolic checks**<br>LangGraph, FAISS, structured tool routing | Built a post-mission investigator with trace tools, FAISS retrieval over previous runs, conversation state, and specialist subgraphs. Deterministic checks validate citations and cited numbers, with repair and fallback. [Graph](src/cai_operator/cai_operator/graph.py) · [Tools](src/cai_operator/cai_operator/tools.py) · [Memory](src/cai_operator/cai_operator/memory.py) · [Checker](src/cai_operator/cai_operator/report_check.py) | Tool selection, retrieval quality, and answer grounding each need their own evaluation. A grounded answer can still miss the required fact. |
-| **World building and rendering**<br>Blender, Gazebo, Unreal Engine, Sequencer, Movie Render Queue | Prepared assets in Blender and used OpenStreetMap and Copernicus elevation data for regional context. Recorded Gazebo poses and ROS events, aligned them to Unreal coordinates, and timed the edit from the run. [Recorder](src/cai_eval/scripts/record_rich.py) · [Replay tools](tools/unreal/) · [Asset sources](docs/showcase/assets.md) | Camera work, lighting, and materials make the mission readable. Simulation time and recorded evidence keep the cut faithful to the run. |
-| **Engineering workflow**<br>Ubuntu, Git, colcon, gtest, pytest, GitHub Actions | Kept C++ fault-model tests, ROS launch tests, and Python tests for scenario determinism and replay integrity. [Relay tests](src/cai_link_relay/test/) · [Scenario tests](src/cai_bringup/test/test_rich_scenario.py) · [CI workflow](.github/workflows/ci.yml) | Test hardware-independent behavior separately from live camera performance and rendering. |
+| **ROS 2 Jazzy, Gazebo Harmonic, SDF, Python** | Built seeded scenarios and connected cameras, lidar, and scripted motion through ROS nodes, topics, services, and launch files. [Bringup](src/cai_bringup/) | Fixed seeds make simulation reruns comparable, and the rover can observe terrain hidden from the drone. |
+| **C++, rclcpp, link emulation** | Built a simulation-time relay for delay, jitter, packet loss, duplication, bandwidth, and blackout tests. [Fault model](src/cai_link_relay/src/fault_model.cpp) | An evidence request has value only if the reply can arrive in time and affect the decision. |
+| **Falcon-H1, Qwen3-VL, prompting, JSON Schema** | Used structured JSON for the Falcon request policy and calibrated Qwen3-VL’s yes/no token probabilities on Gazebo imagery. [LLM policy](src/cai_rover/cai_rover/llm_arm.py) · [VLM observer](src/cai_eval/cai_eval/vlm_observer.py) | Valid JSON can still encode a poor decision, and low calibration error can coexist with modest accuracy. |
+| **Transformers, PyTorch, TRL, PEFT, LoRA, QLoRA, DPO** | Trained a Qwen2.5-1.5B adapter on counterfactual request/proceed pairs using 4-bit quantization and BF16 compute. [Training code](src/cai_eval/cai_eval/m8/train.py) | The DPO adapter always chose proceed on held-out missions, matched the no-request rule, and failed to beat the best rule on any link profile. |
+| **llama.cpp, vLLM, CUDA** | Compared latency, throughput, GPU memory, and action agreement on the same requests on an 8 GB RTX 5060 laptop GPU. [Serving benchmark](src/cai_eval/cai_eval/m8/benchmark.py) | Conclusions about serving speed depend on the model, concurrency, and engine settings. |
+| **LangGraph, FAISS, tool routing, rule-based checks** | Built a post-mission investigator with trace tools, past-run retrieval, specialist subgraphs, and checks for citations and cited numbers. [Operator code](src/cai_operator/cai_operator/) | A grounded answer can miss the right fact, so retrieval, grounding, and correctness need separate evaluation. |
+| **Blender, Unreal Engine 5.5, Sequencer, Movie Render Queue** | Prepared the depot assets and rendered a replay using recorded Gazebo poses and ROS events. [Showcase results](docs/results/README.md#four-route-depot-showcase) | Camera work makes the sequence readable, while simulation timestamps keep the edit tied to actual events. |
+| **Ubuntu, Git, colcon, gtest, pytest, GitHub Actions** | Added repeatable tests for the relay, seeded scenes, and evidence handling, with a ROS build and test workflow in CI. [Relay tests](src/cai_link_relay/test/) · [CI workflow](.github/workflows/ci.yml) | Protocol and simulation logic can be tested independently of camera and renderer performance. |
 
 ## Quickstart
 
-This opens the **two-route research demo** with the synthetic observer and value-of-evidence policy. Install the Ubuntu 24.04, ROS 2 Jazzy, and Gazebo Harmonic prerequisites in the [setup guide](docs/setup.md).
+Run the **two-route Gazebo demo** with the rule-based policy and synthetic observer. See the [setup guide](docs/setup.md) for Ubuntu 24.04, ROS 2 Jazzy, and Gazebo Harmonic.
 
 ```bash
 cd ~/cai_ws
@@ -50,4 +66,4 @@ source install/setup.bash
 ros2 launch cai_eval demo.launch.py seed:=14 link:=degraded method:=value_of_evidence
 ```
 
-[Four-route showcase and recording](docs/showcase/README.md) · [VLM experiment](docs/lessons/m7-guide.md) · [Serving and DPO](docs/lessons/m8-guide.md) · [Results, comparison tables, and limitations](docs/results/README.md)
+The local Falcon and Qwen3-VL experiments use a separate **llama.cpp GPU setup**. Follow the [LLM guide](docs/lessons/m4-llm-guide.md) or [VLM guide](docs/lessons/m7-guide.md) to run them. [Serving and DPO setup](docs/lessons/m8-guide.md) · [Architecture decisions](docs/decisions/README.md)

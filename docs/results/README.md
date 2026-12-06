@@ -20,7 +20,13 @@ Same result on this seed. Value of evidence used **272 more bytes**.
 
 **Reported laptop measurement.** Headless Gazebo ran at **1.00× real time** and **9.99 Hz** at **640 × 480** over a **110-second** window. The reported rate meets the 0.9 real-time-factor target. The approved replay shows the pilot scoreboard; the original ROS timing and relay logs are needed to independently reproduce those measurements.
 
-[Per-link fast-loop results](../showcase/results.md) · [Showcase and recording workflow](../showcase/README.md) · [26-second approved replay](../media/depot-showcase.mp4?raw=1)
+| Link profile | Compact only (mean bytes) | Fixed threshold (mean bytes) | Value of evidence (mean bytes) |
+|---|---:|---:|---:|
+| Good | 800.0 | 837.5 | 962.5 |
+| Degraded | 835.0 | 902.0 | 931.5 |
+| Blackout | 835.0 | 857.5 | 871.0 |
+
+[26-second approved replay](../media/depot-showcase.mp4)
 
 ## Two-route request policies and local LLM
 
