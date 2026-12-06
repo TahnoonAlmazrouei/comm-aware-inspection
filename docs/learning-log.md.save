@@ -1,0 +1,45 @@
+q# Learning log
+
+Three lines a day. This becomes your interview material: what you can explain, what broke, how you
+found the cause.
+
+## Template
+
+### YYYY-MM-DD: milestone
+- **Learned:** one concept you can now explain in your own words.
+- **Broke:** what failed, the symptom, and the actual cause.
+- **Next:** the first thing you will do tomorrow.
+
+---
+
+### 2026-12-03: M0
+- **Learned:** Nav2 nodes are lifecycle nodes: they only become *active* once their inputs exist. The planner's global costmap needs the map -> base_link transform, which exists only after AMCL gets an initial pose, and it waits a limited time before giving up.
+- **Broke:** (1) The Nav2 sim hung at "Requesting list of world names". Cause: on the first run Gazebo downloads the `depot` model from Fuel, and I kept killing it mid-download. Found it by running the world server alone with `gz sim -s -v 4`. (2) The relay didn't compile: `rclcpp::SerializedMessage` has `size()`, not `size_in_bytes()`. (3) Navigation stayed inactive because I set the pose after the costmap timeout.
+- **Next:** Answer the M0 check question (paused Gazebo + relay on sim time), then find the correct map-frame start pose so the rover can drive to a goal (needed for M1).
+
+### 2026-12-04: M0
+- **Learned:** CI = GitHub runs `.github/workflows/ci.yml` on a fresh machine on every push (clean Jazzy container → colcon build → colcon test), so green means it works off my laptop too. `.gitignore` must exist *before* the first `git add .` or build/install/log get committed.
+- **Broke:** (1) Commit failed "Author identity unknown" + push failed "src refspec main": I skipped git config, so the repo started on `master`. (2) CI red in 39 s at `vcs import`: private repo, action had no token → added `import-token: ${{ secrets.GITHUB_TOKEN }}`. (3) Push rejected GH007: private email → switched to my GitHub noreply address.
+- **Next:** Tag m0, answer the M0 check question, start M1 (facility world + rover start pose).
+
+
+---
+
+### M0 handoff (closed 2026-12-04)
+- **Built:** M0 env (Jazzy, Harmonic, Nav2 TB4 sim), cai_interfaces (RouteReport/EvidenceRequest/EvidenceReply), cai_link_relay pass-through + FaultModel skeleton, CI (action-ros-ci, Jazzy container).
+- **Verified:** check_env 14/14; colcon build OK; colcon test 0 failures, 6 skipped (DISABLED_ M2 tests); relay pass-through by hand; CI green on GitHub; tag m0.
+- **Not verified:** relay timing under a paused/slow sim (answered on paper only); link profile values are placeholders; cai_sandbox publisher not built.
+- **Open:** make repo public + protect main (Sun); correct rover start pose in map frame.
+- **Next (M1):** create cai_bringup with a facility world SDF that launches in Gazebo Harmonic.
+
+
+### M4 handoff (closed 2026-12-05)
+Built: LLM JSON schema + fallback (mine), LLM arm with cache and counted fallback, Falcon-H1-7B served locally, two prompt versions, agreement analysis, README.
+Verified: 181 tests 0 failures; 0 fallbacks in 2,400 LLM decisions; full tables for v1 and v2.
+Result: zero-shot Falcon does not beat the value-of-evidence rule (v1 wastes requests on the degraded link, v2 asks almost always); confirmations unchanged for all methods; LLM ~2-3 s/decision.
+Next (M5): operator agent over the traces, citing report and decision IDs.
+
+Built: cai_operator (facts, per-run schema, LLM writer, checker, repair/fallback, template), LangGraph router + reporter + analyst, ADR-0009.
+Verified: 260 tests 0 failures; 46/60 Falcon-H1 reports pass first try, 13 fallback, 0 errors; only R5/R6 number problems. Q&A: 149/150 pass the checker, 35/54 keyed answers right.
+Not verified: meaning errors (no judge yet), CI with the LangGraph install step.
+Next (M6): PPO arm for the request decision, same RequestInputs, trained on seeds 0-99.

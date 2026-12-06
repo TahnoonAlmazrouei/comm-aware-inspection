@@ -8,9 +8,10 @@ each road **confirmed clear**, **confirmed blocked**, or **unresolved**.
 **Research question.** At the same mission time and communication budget, does requesting evidence
 based on the rover's next decision improve how many road conditions the team correctly confirms?
 
-> **Status: in progress, M4 of 10 done.** ROS 2 Jazzy, Gazebo Harmonic, a C++ link relay, Python
-> decision logic and a local LLM arm. Observations come from a labelled synthetic fixture and robot
-> motion is scripted (see [Limits](#limits)). Plan: [docs/milestones.md](docs/milestones.md).
+> **Status: in progress, M6 of 9 done.** ROS 2 Jazzy, Gazebo Harmonic, a C++ link relay, Python
+> decision logic, a local LLM arm, and LangGraph operator agents with tools and FAISS memory.
+> Observations come from a labelled synthetic fixture and robot motion is scripted (see
+> [Limits](#limits)). Plan: [docs/milestones.md](docs/milestones.md).
 
 ## What is built
 
@@ -21,6 +22,7 @@ based on the rover's next decision improve how many road conditions the team cor
 | `cai_bringup` | Gazebo world with seeded debris, drone camera on a scripted path, scripted rover with a lidar stop | Python, SDF | pytest |
 | `cai_rover` | Evidence store (duplicates, newer wins, expiry); decision at junction J; value-of-evidence rule; LLM arm | Python | pytest |
 | `cai_eval` | Fast loop (same decision code, no rendering), scoring against ground truth, results tables, Gazebo demo launch | Python | pytest |
+| `cai_operator` | Operator agents over finished traces (never ground truth): report writer (M5) and a LangGraph investigator that plans tool calls, searches a FAISS memory of past missions and answers with cited evidence (M6); one rule-based checker guards every answer | Python, LangGraph, FAISS | pytest |
 
 Robots never read ground truth (a test enforces it). Every run writes a JSON trace of what each robot
 knew, chose, and why.
@@ -89,6 +91,47 @@ Full tables (both scoring variants, bytes, reached P, per-seed comparisons): [do
    ~2-3 s per decision, as long as the drone's reply itself, where the rule needs microseconds.
 4. Under blackout, asking only costs waiting time; methods that ask less lose less.
 
+## Operator agents (M5, M6)
+
+The operator asks about a finished mission in plain words; every answer cites trace events (e*),
+tool results (t*) or past missions (m*), and a code checker rejects a citation that does not
+exist or a number that is not in what it cites (one repair, then a fallback).
+
+```
+router -> supervisor -> trace_analyst (plan <-> 8 trace tools)  -> supervisor
+                     -> historian     (plan <-> FAISS memory)   -> supervisor
+                     -> writer -> check -> repair -> fallback -> finish
+```
+
+- Multi-agent: a supervisor (Falcon-H1-7B) hands the question to specialist agents, each its own
+  subgraph with only its tools; every LLM choice is a JSON-schema enum, code runs the tools and
+  enforces the guards (3 calls, no repeats, each agent once, rules on LLM error). A single-agent
+  mode (one planner over all tools) is kept as a comparison arm.
+- `recall`: FAISS (IndexFlatIP, cosine) over 1,200 past missions (seeds 0-99); metadata filter
+  for "this link"; eval runs are held-out seeds from 100.
+- A `MemorySaver` checkpointer keeps the conversation per run, so follow-up questions work.
+- Graph: [docs/m6-graph.md](docs/m6-graph.md). Decision: [ADR-0010](docs/decisions/0010-investigator-agent-tools-memory.md).
+
+**25 questions, keys read off the trace (never ground truth).** Simulated traces (fast loop,
+synthetic observations), method `value_of_evidence`.
+
+| Arm | What answers | Key hits | Past-mission questions | Grounded | Median latency |
+|---|---|---|---|---|---|
+| `m5_analyst` | Falcon, all events in one prompt, no tools | 129/300 (43 %) | 0/48 | 300/300 | 2.3 s |
+| `tools_only` (no LLM) | keyword router + the tool's own sentence | 261/300 (87 %) | 48/48 | 300/300 | 0 s |
+| **`m6_rules`** | keyword router picks tools, Falcon writes | **278/300 (93 %)** | 45/48 | 300/300 | 2.5 s |
+| `m6_agent` | one Falcon agent picks tools and memory | 251/300 (84 %) | 18/48 | 300/300 | 6.0 s |
+| `m6_team` | Falcon supervisor + trace analyst + historian + writer | 257/300 (86 %) | 24/48 | 300/300 | 7.2 s |
+
+Held-out seeds 100-103 x 3 links x 25 questions per arm; Falcon-H1-7B Q4_K_M on an RTX 5060,
+latency measured. **Plainly:** tools take accuracy from 43 % to 84-93 %, but the best arm is the
+simplest LLM one (keyword router + Falcon as writer). Letting Falcon plan, alone or as a team,
+costs 7-9 points and 2.5-3x the latency, mostly by skipping or misusing the memory search
+(retrieval precision 0.5 vs 0.99). The team beats the single agent by 6 answers. The router and
+questions were written together, so 93 % is optimistic for unseen wording. The checker sent
+10-12 % of LLM answers to the fallback (invented numbers); no unchecked answer was shown.
+Full tables: [docs/results/m6-agent-eval.md](docs/results/m6-agent-eval.md).
+
 ## Run it
 
 ```bash
@@ -105,6 +148,14 @@ CAI_LLM_PROMPT=m4-v1 ros2 run cai_eval run_experiments.py --seeds 200 --out ~/ca
   --methods compact_only fixed_threshold value_of_evidence always_request llm
 ros2 run cai_eval llm_agreement.py ~/cai_runs/m4
 
+# operator agents (M6): traces of seeds 0-119, memory from 0-99, eval on 100+
+ros2 run cai_eval run_experiments.py --first-seed 0 --seeds 120 --out ~/cai_runs/m6
+ros2 run cai_operator operator_memory.py build --traces ~/cai_runs/m6/traces
+ros2 run cai_operator operator_agent_eval.py --arms tools_only --per-link 20   # no GPU
+ros2 run cai_operator operator_agent_eval.py --per-link 4                      # llama-server running
+ros2 run cai_operator operator_ask.py ~/cai_runs/m6/traces/finish_the_job/value_of_evidence/blackout/seed_104.json \
+  "Which drone reports never reached the rover?" "Find a past mission on this link like this one."
+
 # one Gazebo mission through the real C++ relays
 ros2 launch cai_eval demo.launch.py seed:=14 link:=degraded method:=value_of_evidence
 ```
@@ -116,14 +167,20 @@ ros2 launch cai_eval demo.launch.py seed:=14 link:=degraded method:=value_of_evi
 - Link profiles are assumed stress values, not measurements (ADR-0006).
 - The fast loop uses a Python port of the C++ fault rules with a different random generator; the two
   are not cross-checked statistically.
+- Operator agents: the 25 questions and their keys were written by the builder; keys check that
+  the right fact is present, not that the whole answer is right. Memory search uses hashed word
+  features (good for templated text, weak on paraphrase).
 - One LLM, zero-shot, two prompts. Prompt v2 was written after three hand-made probe cases, never
   after looking at held-out seeds; both rows are reported. LLM answers are cached, so reruns are identical.
 
 ## Decisions
 Architecture decision records: [docs/decisions/](docs/decisions/README.md): stack, drone model, C++
-relay on sim time, message identity, synthetic fixture, link values, scoring, LLM arm.
+relay on sim time, message identity, synthetic fixture, link values, scoring, LLM arm, operator
+agent, multi-agent investigator with tools and memory.
 
 ## Roadmap
-M5 operator agent over the traces · M6 PPO arm for the same decision · M7 VLM observer replacing the
-fixture · M8 distil + DPO of the LLM arm from mission outcomes, vLLM serving · M9 Nav2 rover and
-unequal roads · M10 PX4 drone and Jetson deployment.
+Done: M5 operator report agent · M6 LangGraph investigator with tools and FAISS memory.
+Next: M7 zero-shot VLM observer with confidence calibration replacing the fixture · M8 vLLM serving
+(benchmark vs llama.cpp) and DPO of the LLM decision arm from counterfactual mission outcomes ·
+M9 (optional) rover decision stack on a Jetson Orin Nano with measured latency. Later: VLM
+fine-tuning, PPO, Nav2, PX4.

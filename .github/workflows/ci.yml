@@ -11,10 +11,10 @@ jobs:
     container:
       image: rostooling/setup-ros-docker:ubuntu-noble-latest
     steps:
-      - name: Install LangGraph (M5 operator graph; no rosdep key)
+      - name: Install LangGraph and FAISS (M5/M6 operator agents; no rosdep keys)
         run: |
           apt-get update && apt-get install -y python3-pip
-          pip3 install --user --break-system-packages langgraph
+          pip3 install --user --break-system-packages langgraph faiss-cpu "numpy<2"
       - name: Build and run tests
         uses: ros-tooling/action-ros-ci@v0.4
         with:
