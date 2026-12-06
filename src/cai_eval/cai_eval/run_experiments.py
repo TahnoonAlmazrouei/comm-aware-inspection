@@ -31,13 +31,15 @@ FIRST_SEED = 100
 
 
 def run_all(seeds, methods=METHODS, links=LINKS, out=None, variant='finish_the_job',
-            observer=None):
+            observer=None, policies=None):
+    policies = policies or {}
     rows, per_seed = [], {}
     for link in links:
         for method in methods:
             scores = []
             for seed in seeds:
-                run = run_mission(seed, link, method, variant=variant, observer=observer)
+                run = run_mission(seed, link, method, variant=variant, observer=observer,
+                                  policy=policies.get(method))
                 s = score(run)
                 scores.append(s)
                 per_seed[(method, link, seed)] = s
