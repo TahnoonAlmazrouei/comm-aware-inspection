@@ -52,7 +52,7 @@ run is "simulated (Gazebo demo)". Never mix them in one table.
 |---|---|---|
 | M5 | Operator report agent: LangGraph router, reporter + analyst behind a checker, 10 checked questions | done |
 | M6 | LangGraph investigator: LLM plans tool calls, FAISS memory of past missions, checkpointer, 25-question eval with baselines (ADR-0010) | done |
-| M7 | Zero-shot VLM observer + confidence calibration replaces the synthetic fixture | next |
+| M7 | Zero-shot VLM observer (Qwen3-VL-4B, Gazebo frames + synthetic haze) + confidence calibration replaces the synthetic fixture (ADR-0011) | experiments and local validation complete (simulation only); PR/CI pending; [results](results/m7-vlm-observer.md) |
 | M8 | vLLM serving + benchmark vs llama.cpp; DPO on the LLM decision arm from counterfactual outcome pairs, held-out seeds | |
 | M9 | Optional: rover decision stack on the Jetson Orin Nano, measured latency | |
 

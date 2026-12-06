@@ -8,10 +8,11 @@ each road **confirmed clear**, **confirmed blocked**, or **unresolved**.
 **Research question.** At the same mission time and communication budget, does requesting evidence
 based on the rover's next decision improve how many road conditions the team correctly confirms?
 
-> **Status: in progress, M6 of 9 done.** ROS 2 Jazzy, Gazebo Harmonic, a C++ link relay, Python
-> decision logic, a local LLM arm, and LangGraph operator agents with tools and FAISS memory.
-> Observations come from a labelled synthetic fixture and robot motion is scripted (see
-> [Limits](#limits)). Plan: [docs/milestones.md](docs/milestones.md).
+> **Status: M7 experiments and local validation complete; PR/CI pending.** ROS 2 Jazzy,
+> Gazebo Harmonic, a C++ link relay, Python decision logic, local LLM/VLM inference, and
+> LangGraph operator agents with tools and FAISS memory. Results distinguish the synthetic
+> fixture from the calibrated VLM observer. Robot motion is scripted; **simulation only**
+> (see [Limits](#limits)). Plan: [docs/milestones.md](docs/milestones.md).
 
 ## What is built
 
@@ -132,6 +133,40 @@ questions were written together, so 93 % is optimistic for unseen wording. The c
 10-12 % of LLM answers to the fallback (invented numbers); no unchecked answer was shown.
 Full tables: [docs/results/m6-agent-eval.md](docs/results/m6-agent-eval.md).
 
+## Drone observer: zero-shot VLM (M7, simulation only)
+
+Headless Gazebo renders one top-down view per route and seed, with seeded non-blocking edge
+crates. Four survey and two focused observations per route use the synthetic viewing conditions
+specified in [ADR-0011](docs/decisions/0011-zero-shot-vlm-observer.md). Qwen3-VL-4B-Instruct
+(Q4_K_M language weights and Q8_0 vision projector, served locally with llama.cpp) produces a
+one-token answer. Raw P(blocked) is the normalized yes/no token probability; an isotonic map
+fitted on seeds 0-99 calibrates it. The fast loop looks up the precomputed answers.
+
+**Measured:** 400 route renders over seeds 0-199; 2,400 unique observations, zero fallbacks,
+and 0.246 s median VLM request latency. Final local package checks: 357 tests, zero errors,
+failures, or skips. GitHub CI and milestone publication remain pending.
+
+| Held-out seeds 100-199: 1,200 observations | Accuracy | ECE | Brier | NLL |
+|---|---:|---:|---:|---:|
+| Raw VLM | 53.50% | 0.4579 | 0.4548 | 2.5708 |
+| Calibrated VLM (isotonic) | 57.42% | 0.0620 | 0.2257 | 0.6454 |
+| Fixture (synthetic reference) | 83.17% | 0.0246 | 0.1203 | 0.3976 |
+
+All 2,400 raw generated answers were `no`. Their probabilities varied, allowing calibration to
+change threshold-based predictions, but the measured recognition accuracy remains weak.
+Observations from the same seed and route share a scene; they are not independent scenes.
+
+In `finish_the_job`, value_of_evidence matched fixed_threshold's aggregate correct-label and
+reached-P counts with 13% fewer requests under good links and 35% fewer under degraded links.
+Mean total bytes/run decreased by about 3.4% and 8.7%, respectively. Gains over compact_only
+were only 1-2 correct labels out of 200. Outcomes in the `original` variant were neutral or worse
+relative to compact_only; blackout requests added delay without a finish_the_job outcome gain.
+No statistical significance is claimed. Mission-level label counts are distinct from VLM
+classification accuracy, and the fixture is a constructed reference, not measured perception.
+
+Results and limitations: [docs/results/m7-vlm-observer.md](docs/results/m7-vlm-observer.md).
+Implementation notes: [docs/lessons/m7-summary.md](docs/lessons/m7-summary.md).
+
 ## Run it
 
 ```bash
@@ -161,8 +196,11 @@ ros2 launch cai_eval demo.launch.py seed:=14 link:=degraded method:=value_of_evi
 ```
 
 ## Limits
-- Drone observations come from a **synthetic fixture** (ground truth + noise, ADR-0005), not
-  perception. Robot motion is scripted; no Nav2 and no flight stack yet.
+- Drone observations: the main tables use a **synthetic fixture** (ground truth + noise,
+  ADR-0005). The M7 tables use a **zero-shot VLM on Gazebo renders** (ADR-0011): this is
+  **simulation only**. Debris and clutter are flat-shaded boxes, the haze/smoke is an image-space
+  model driven by the fixture's visibility, and nothing here shows the VLM works on real
+  post-storm imagery. Robot motion is scripted; no Nav2 and no flight stack yet.
 - One scenario with two equally long roads, which is why confirmations barely move (ADR-0007).
 - Link profiles are assumed stress values, not measurements (ADR-0006).
 - The fast loop uses a Python port of the C++ fault rules with a different random generator; the two
@@ -176,11 +214,12 @@ ros2 launch cai_eval demo.launch.py seed:=14 link:=degraded method:=value_of_evi
 ## Decisions
 Architecture decision records: [docs/decisions/](docs/decisions/README.md): stack, drone model, C++
 relay on sim time, message identity, synthetic fixture, link values, scoring, LLM arm, operator
-agent, multi-agent investigator with tools and memory.
+agent, multi-agent investigator with tools and memory, zero-shot VLM observer.
 
 ## Roadmap
-Done: M5 operator report agent · M6 LangGraph investigator with tools and FAISS memory.
-Next: M7 zero-shot VLM observer with confidence calibration replacing the fixture · M8 vLLM serving
+Done: M5 operator report agent · M6 LangGraph investigator with tools and FAISS memory · M7
+zero-shot VLM observer (Qwen3-VL) with calibrated confidence (ADR-0011).
+Next: M8 vLLM serving
 (benchmark vs llama.cpp) and DPO of the LLM decision arm from counterfactual mission outcomes ·
 M9 (optional) rover decision stack on a Jetson Orin Nano with measured latency. Later: VLM
 fine-tuning, PPO, Nav2, PX4.

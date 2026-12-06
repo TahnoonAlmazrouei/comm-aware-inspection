@@ -19,6 +19,12 @@ VIS_RANGE = (0.2, 1.0)
 FOCUSED_WRONG = 0.05
 
 
+def visibility(seed: int, routes=('route_a', 'route_b')) -> dict:
+    """Per-route visibility v in [0.2, 1]. M7: the VLM frames get haze from the same v."""
+    vis_rng = random.Random(seed * 1000 + 1)
+    return {r: vis_rng.uniform(*VIS_RANGE) for r in sorted(routes)}
+
+
 def _clip(x, lo=0.5, hi=0.99):
     return max(lo, min(hi, x))
 
@@ -26,8 +32,7 @@ def _clip(x, lo=0.5, hi=0.99):
 class DroneFixture:
     def __init__(self, seed: int, truth_blocked: dict):
         self.truth = dict(truth_blocked)            # route_id -> bool
-        vis_rng = random.Random(seed * 1000 + 1)
-        self.visibility = {r: vis_rng.uniform(*VIS_RANGE) for r in sorted(self.truth)}
+        self.visibility = visibility(seed, self.truth)
         # Separate streams: survey reports stay identical whatever the method requests.
         self.survey_rng = random.Random(seed * 1000 + 2)
         self.focus_rng = random.Random(seed * 1000 + 3)
